@@ -23,16 +23,34 @@ jobs:
         working-directory: v2
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: laytan/setup-odin@v2
+      - uses: laytan/setup-odin@v2.12.2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+
+      # Odin skickas inte med libraylib.a/libraylib.so.600 för Linux i sitt
+      # vendor-träd, så installera systemets raylib och lägg en länk där
+      # raylib.odin förväntar sig den (RAYLIB_SHARED är true som standard).
+      - name: Install raylib (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libraylib-dev libx11-dev libgl1-mesa-dev libasound2-dev
+          LIB="$(ldconfig -p | awk '/libraylib\.so/{print $NF; exit}')"
+          if [[ -z "$LIB" ]]; then
+            echo "Hittade inte libraylib.so" >&2
+            exit 1
+          fi
+          ODIN_ROOT="$(odin root)"
+          mkdir -p "$ODIN_ROOT/vendor/raylib/linux"
+          ln -sf "$LIB" "$ODIN_ROOT/vendor/raylib/linux/libraylib.so.600"
+          echo "Länkade $LIB -> $ODIN_ROOT/vendor/raylib/linux/libraylib.so.600"
 
       - name: Build
         run: odin build . -out:${{ matrix.out }}
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: odin-breakout-${{ matrix.os }}
           path: v2/${{ matrix.out }}
