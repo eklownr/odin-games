@@ -80,7 +80,7 @@ main :: proc() {
             // Menyn fryser spelet; valen hanteras i menu.odin
             switch update_menu(&game) {
                 case .END_GAME:   should_close = true
-                case .NEXT_LEVEL: menu_next_level(&game)
+                case .NEXT_ROOM: menu_next_room(&game)
                 case .PLAY_AGAIN: menu_play_again(&game)
                 case .CONTINUE, .NONE: // inget mer att göra
             }

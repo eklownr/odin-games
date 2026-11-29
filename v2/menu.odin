@@ -10,20 +10,18 @@ MENU_BORDER     :: 4.0
 
 MENU_TITLE_SIZE  :: 30
 MENU_ITEM_SIZE   :: 24
-MENU_FOOTER_SIZE :: 18
+MENU_FOOTER_SIZE :: 28
 
 MENU_TITLE_Y  :: 24.0  // relativt ruts övre kant
 MENU_ITEM_Y   :: 85.0  // första valet
 MENU_SPACING  :: 45.0
-MENU_FOOTER_Y :: 260.0
-
-MENU_ITEM_COUNT :: 4
+MENU_FOOTER_Y :: 220.0 // raden som "Next Room" frigjorde vid vinst
 
 Menu_Action :: enum {
     NONE,
     CONTINUE,
     END_GAME,
-    NEXT_LEVEL,
+    NEXT_ROOM,
     PLAY_AGAIN,
 }
 
@@ -37,7 +35,21 @@ menu_box :: proc() -> rl.Rectangle {
     }
 }
 
-menu_item_text :: proc(i: int) -> cstring {
+menu_item_count :: proc(g: ^Game) -> int {
+    if g.won { return 3 } // Next Room ersätts av meddelandet
+    return 4
+}
+
+menu_item_text :: proc(g: ^Game, i: int) -> cstring {
+    if g.won {
+        switch i {
+            case 0: return "Continue"
+            case 1: return "End Game"
+            case 2: return "Play Again"
+        }
+        return ""
+    }
+
     switch i {
         case 0: return "Continue"
         case 1: return "End Game"
@@ -47,9 +59,9 @@ menu_item_text :: proc(i: int) -> cstring {
     return ""
 }
 
-menu_item_rect :: proc(i: int) -> rl.Rectangle {
+menu_item_rect :: proc(g: ^Game, i: int) -> rl.Rectangle {
     box := menu_box()
-    text := menu_item_text(i)
+    text := menu_item_text(g, i)
     w := f32(rl.MeasureText(text, MENU_ITEM_SIZE))
     y := box.y + MENU_ITEM_Y + f32(i) * MENU_SPACING
     return rl.Rectangle{
@@ -84,6 +96,21 @@ toggle_menu :: proc(g: ^Game) {
 }
 
 menu_activate :: proc(g: ^Game) -> Menu_Action {
+    if g.won {
+        // Next Room är borttaget efter vinsten – index 2 är Play Again
+        switch g.menu_index {
+            case 0:
+                close_menu(g)
+                return .CONTINUE
+            case 1:
+                close_menu(g)
+                return .END_GAME
+            case 2:
+                return .PLAY_AGAIN
+        }
+        return .NONE
+    }
+
     switch g.menu_index {
         case 0:
             close_menu(g)
@@ -92,7 +119,7 @@ menu_activate :: proc(g: ^Game) -> Menu_Action {
             close_menu(g)
             return .END_GAME
         case 2:
-            return .NEXT_LEVEL
+            return .NEXT_ROOM
         case 3:
             return .PLAY_AGAIN
     }
@@ -100,7 +127,7 @@ menu_activate :: proc(g: ^Game) -> Menu_Action {
 }
 
 // Hoppa direkt till nästa rum (9 -> 1) utan portalanimationen.
-menu_next_level :: proc(g: ^Game) {
+menu_next_room :: proc(g: ^Game) {
     next := g.current_room + 1
     if next > ROOM_COUNT { next = 1 }
 
@@ -140,14 +167,17 @@ menu_play_again :: proc(g: ^Game) {
 
 
 update_menu :: proc(g: ^Game) -> Menu_Action {
+    count := menu_item_count(g)
+    if g.menu_index >= count { g.menu_index = count - 1 }
+
     if rl.IsKeyPressed(.UP) || rl.IsKeyPressed(.W) {
         g.menu_index -= 1
-        if g.menu_index < 0 { g.menu_index = MENU_ITEM_COUNT - 1 }
+        if g.menu_index < 0 { g.menu_index = count - 1 }
         rl.PlaySound(g.blip_mid)
     }
     if rl.IsKeyPressed(.DOWN) || rl.IsKeyPressed(.S) {
         g.menu_index += 1
-        if g.menu_index >= MENU_ITEM_COUNT { g.menu_index = 0 }
+        if g.menu_index >= count { g.menu_index = 0 }
         rl.PlaySound(g.blip_mid)
     }
 
@@ -157,8 +187,8 @@ update_menu :: proc(g: ^Game) -> Menu_Action {
 
     if rl.IsMouseButtonPressed(.LEFT) {
         mouse := rl.GetMousePosition()
-        for i in 0..<MENU_ITEM_COUNT {
-            if rl.CheckCollisionPointRec(mouse, menu_item_rect(i)) {
+        for i in 0..<count {
+            if rl.CheckCollisionPointRec(mouse, menu_item_rect(g, i)) {
                 g.menu_index = i
                 return menu_activate(g)
             }
@@ -180,15 +210,15 @@ draw_menu :: proc(g: ^Game) {
     if g.won { title = "Level 1 complete!" }
     draw_centered_text(title, center_x, box.y + MENU_TITLE_Y, MENU_TITLE_SIZE, rl.BLACK)
 
-    for i in 0..<MENU_ITEM_COUNT {
+    for i in 0..<menu_item_count(g) {
         y := box.y + MENU_ITEM_Y + f32(i) * MENU_SPACING
         if i == g.menu_index {
             draw_centered_text(">", center_x - 90.0, y, MENU_ITEM_SIZE, rl.BLACK)
         }
-        draw_centered_text(menu_item_text(i), center_x, y, MENU_ITEM_SIZE, rl.BLACK)
+        draw_centered_text(menu_item_text(g, i), center_x, y, MENU_ITEM_SIZE, rl.BLACK)
     }
 
     if g.won {
-        draw_centered_text("Level 2 kommer senare", center_x, box.y + MENU_FOOTER_Y, MENU_FOOTER_SIZE, rl.BLACK)
+        draw_centered_text("Level 2 coming soon", center_x, box.y + MENU_FOOTER_Y, MENU_FOOTER_SIZE, rl.BLACK)
     }
 }
