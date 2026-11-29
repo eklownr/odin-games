@@ -23,7 +23,7 @@ ANIM_ZOOM_MAX        :: 6.0      // Hur mycket kameran zoomar in
 ANIM_ZOOM_IN_TIME    :: 0.6      // Sekunder
 ANIM_TUBE_TIME       :: 2.0
 ANIM_ZOOM_OUT_TIME   :: 0.8
-ANIM_TUBE_HALF_WIDTH     :: 25.0  // Avstånd från rörets mitt till väggarna
+ANIM_TUBE_HALF_WIDTH     :: 40.0  // Avstånd från rörets mitt till väggarna
 ANIM_TUBE_WALL_THICKNESS :: 8.0   // Tjocklek på rörväggen
 ANIM_TUBE_SPEED          :: 350.0 // Studshastighet mot rörväggen
 ANIM_TUBE_UP_HALF_LENGTH   :: 40.0 // Bollens väg uppåt (från botten till toppen)
