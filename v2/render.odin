@@ -192,7 +192,8 @@ draw_game :: proc(g: ^Game) {
         cx := g.tube_center.x
         cy := g.tube_center.y
         wall_len: f32 = 500.0
-        wall_w: f32 = 16.0
+        wall_w: f32 = ANIM_TUBE_WALL_THICKNESS
+        glow_w: f32 = wall_w * 0.375 // Glow-remsan skalar med väggens tjocklek
 
         wall_color := rl.ColorLerp(rl.DARKGRAY, rl.WHITE, g.tube_flash)
         wall_color.a = u8(alpha)
@@ -202,14 +203,14 @@ draw_game :: proc(g: ^Game) {
             // Vertikalt rör: väggar till vänster och höger
             rl.DrawRectangleRounded(rl.Rectangle{cx - ANIM_TUBE_HALF_WIDTH - wall_w, cy - wall_len/2, wall_w, wall_len}, 0.3, 0, wall_color)
             rl.DrawRectangleRounded(rl.Rectangle{cx + ANIM_TUBE_HALF_WIDTH, cy - wall_len/2, wall_w, wall_len}, 0.3, 0, wall_color)
-            rl.DrawRectangleRec(rl.Rectangle{cx - ANIM_TUBE_HALF_WIDTH - 6, cy - wall_len/2, 6, wall_len}, glow_color)
-            rl.DrawRectangleRec(rl.Rectangle{cx + ANIM_TUBE_HALF_WIDTH, cy - wall_len/2, 6, wall_len}, glow_color)
+            rl.DrawRectangleRec(rl.Rectangle{cx - ANIM_TUBE_HALF_WIDTH - glow_w, cy - wall_len/2, glow_w, wall_len}, glow_color)
+            rl.DrawRectangleRec(rl.Rectangle{cx + ANIM_TUBE_HALF_WIDTH, cy - wall_len/2, glow_w, wall_len}, glow_color)
         } else {
             // Horisontellt rör: tak och golv
             rl.DrawRectangleRounded(rl.Rectangle{cx - wall_len/2, cy - ANIM_TUBE_HALF_WIDTH - wall_w, wall_len, wall_w}, 0.3, 0, wall_color)
             rl.DrawRectangleRounded(rl.Rectangle{cx - wall_len/2, cy + ANIM_TUBE_HALF_WIDTH, wall_len, wall_w}, 0.3, 0, wall_color)
-            rl.DrawRectangleRec(rl.Rectangle{cx - wall_len/2, cy - ANIM_TUBE_HALF_WIDTH - 6, wall_len, 6}, glow_color)
-            rl.DrawRectangleRec(rl.Rectangle{cx - wall_len/2, cy + ANIM_TUBE_HALF_WIDTH, wall_len, 6}, glow_color)
+            rl.DrawRectangleRec(rl.Rectangle{cx - wall_len/2, cy - ANIM_TUBE_HALF_WIDTH - glow_w, wall_len, glow_w}, glow_color)
+            rl.DrawRectangleRec(rl.Rectangle{cx - wall_len/2, cy + ANIM_TUBE_HALF_WIDTH, wall_len, glow_w}, glow_color)
         }
     }
 
