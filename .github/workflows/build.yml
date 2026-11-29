@@ -28,24 +28,24 @@ jobs:
       - uses: laytan/setup-odin@v2.12.2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          release: dev-2026-10
 
-      # Odin skickas inte med libraylib.a/libraylib.so.600 för Linux i sitt
-      # vendor-träd, så installera systemets raylib och lägg en länk där
-      # raylib.odin förväntar sig den (RAYLIB_SHARED är true som standard).
+      # Odin skickas inte med libraylib.so.600 för Linux i sitt eget
+      # vendor-träd, och libraylib-dev finns inte i Ubuntu 26.04 (resolute).
+      # Hämta i stället den prebuilt raylib 6.0 som Odin själv använder på
+      # dev-2026-10 och lägg den där raylib.odin förväntar sig den
+      # (RAYLIB_SHARED är true som standard).
       - name: Install raylib (Linux)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libraylib-dev libx11-dev libgl1-mesa-dev libasound2-dev
-          LIB="$(ldconfig -p | awk '/libraylib\.so/{print $NF; exit}')"
-          if [[ -z "$LIB" ]]; then
-            echo "Hittade inte libraylib.so" >&2
-            exit 1
-          fi
+          sudo apt-get install -y libx11-6
           ODIN_ROOT="$(odin root)"
-          mkdir -p "$ODIN_ROOT/vendor/raylib/linux"
-          ln -sf "$LIB" "$ODIN_ROOT/vendor/raylib/linux/libraylib.so.600"
-          echo "Länkade $LIB -> $ODIN_ROOT/vendor/raylib/linux/libraylib.so.600"
+          sudo mkdir -p "$ODIN_ROOT/vendor/raylib/linux"
+          sudo curl -fsSL \
+            -o "$ODIN_ROOT/vendor/raylib/linux/libraylib.so.600" \
+            https://media.githubusercontent.com/media/odin-lang/Odin/dev-2026-10/vendor/raylib/linux/libraylib.so.600
+          ls -lh "$ODIN_ROOT/vendor/raylib/linux/libraylib.so.600"
 
       - name: Build
         run: odin build . -out:${{ matrix.out }}
