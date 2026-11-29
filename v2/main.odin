@@ -43,6 +43,8 @@ main :: proc() {
             rotation = 0,
             zoom     = 1,
         },
+        menu_open         = false,
+        menu_index        = 0,
         has_key           = false,
         box_unlocked      = false,
         won               = false,
@@ -72,7 +74,20 @@ main :: proc() {
     for !rl.WindowShouldClose() && !should_close {
         dt := rl.GetFrameTime()
 
-        update_game(&game, dt) // Uppdatera logik
+        if rl.IsKeyPressed(.P) { toggle_menu(&game) } // P pausar / återupptar
+
+        if game.menu_open {
+            // Menyn fryser spelet; valen hanteras i menu.odin
+            switch update_menu(&game) {
+                case .END_GAME:   should_close = true
+                case .NEXT_LEVEL: menu_next_level(&game)
+                case .PLAY_AGAIN: menu_play_again(&game)
+                case .CONTINUE, .NONE: // inget mer att göra
+            }
+        } else {
+            update_game(&game, dt) // Uppdatera logik
+        }
+
         draw_game(&game)       // Rita grafik
 
         if rl.IsKeyDown(.Q) { should_close = true } // Stäng ner med q

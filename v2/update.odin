@@ -58,12 +58,13 @@ step_ball :: proc(g: ^Game, dt: f32) -> bool {
     if g.current_room == 9 && !g.box_unlocked {
         if rl.CheckCollisionCircleRec(g.ball_pos, BALL_RADIUS, BOX_RECT) {
             if g.has_key {
-                // Upplåst: visa Grattis-texten och frys spelet
+                // Upplåst: öppna menyn och frys spelet
                 g.box_unlocked = true
                 g.won = true
                 g.ball_speed_x = 0
                 g.ball_speed_y = 0
                 rl.PlaySound(g.blip_high2)
+                open_menu(g)
                 return false
             }
 

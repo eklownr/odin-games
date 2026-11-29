@@ -147,6 +147,10 @@ Game :: struct {
     tube_flash:       f32,
     camera:           rl.Camera2D,
 
+    // Meny (P pausar)
+    menu_open:        bool,
+    menu_index:       int,
+
     // Nyckel/kista och seger
     has_key:          bool,   // Nyckeln hämtad i rum 7 (tappas vid bolltapp)
     box_unlocked:     bool,   // Kistan i rum 9 öppnad

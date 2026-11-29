@@ -253,18 +253,14 @@ draw_game :: proc(g: ^Game) {
     if g.state != .PLAY { hud_color = rl.WHITE }
     rl.DrawText(score_text, 10, 10, 24, hud_color)
 
-    // Segertext / påminnelse om nyckeln (utanför kameran)
-    if g.won {
-        msg1: cstring = "Grattis!"
-        msg2: cstring = "Du klarade spelet."
-        w1 := rl.MeasureText(msg1, 40)
-        w2 := rl.MeasureText(msg2, 30)
-        rl.DrawText(msg1, i32(SCREEN_WIDTH)/2 - w1/2, 240, 40, rl.BLACK)
-        rl.DrawText(msg2, i32(SCREEN_WIDTH)/2 - w2/2, 300, 30, rl.BLACK)
-    } else if g.missing_key_timer > 0 {
+    // Påminnelse om nyckeln (utanför kameran)
+    if g.missing_key_timer > 0 {
         msg: cstring = "Nyckel saknas"
         w := rl.MeasureText(msg, 24)
         rl.DrawText(msg, i32(SCREEN_WIDTH)/2 - w/2, 240, 24, rl.DARKGRAY)
     }
+
+    // Menyn ritas sist, ovanpå allt (P pausar)
+    if g.menu_open { draw_menu(g) }
     rl.EndDrawing()
 }
