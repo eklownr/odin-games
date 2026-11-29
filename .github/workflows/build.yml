@@ -34,12 +34,13 @@ jobs:
       # vendor-träd, och libraylib-dev finns inte i Ubuntu 26.04 (resolute).
       # Hämta i stället den prebuilt raylib 6.0 som Odin själv använder på
       # dev-2026-10 och lägg den där raylib.odin förväntar sig den
-      # (RAYLIB_SHARED är true som standard).
+      # (RAYLIB_SHARED är true som standard). libx11-dev behövs för att
+      # länkaren ska hitta -lX11 (raylib.odin använder system:X11).
       - name: Install raylib (Linux)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libx11-6
+          sudo apt-get install -y libx11-dev
           ODIN_ROOT="$(odin root)"
           sudo mkdir -p "$ODIN_ROOT/vendor/raylib/linux"
           sudo curl -fsSL \
