@@ -102,30 +102,6 @@ step_ball :: proc(g: ^Game, dt: f32) -> bool {
             g.ball_speed_x = (g.ball_speed_x / current_speed) * g.target_speed
             g.ball_speed_y = (g.ball_speed_y / current_speed) * g.target_speed
         }
-
-        // Se till att bollen bara studsar om den kommer uppifrån (för att undvika att den fastnar)
-        if g.ball_speed_y > 0 && g.ball_pos.y < g.paddle_y + PADDLE_HEIGHT {
-
-            // 1. Beräkna var på paddeln bollen träffade (Relativt till mitten)
-            // Paddelns mitt-x
-            paddle_center_x := g.paddle_x + PADDLE_WIDTH / 2.0
-
-            // Avståndet från mitten (-50 till +50 om paddeln är 100 bred)
-            hit_offset := g.ball_pos.x - paddle_center_x
-
-            // Normalisera värdet till mellan -1.0 (vänster kant) och 1.0 (höger kant)
-            normalized_offset := hit_offset / (PADDLE_WIDTH / 2.0)
-
-            // 2. Sätt nya hastigheter
-            g.ball_speed_y *= -1.0 // Alltid studsa uppåt
-
-            // Ändra X-hastigheten baserat på var den träffade
-            // T.ex. max 400 hastighet i sidled
-            g.ball_speed_x = normalized_offset * 400.0
-
-            // Flytta ut bollen ur paddeln så den inte fastnar
-            g.ball_pos.y = g.paddle_y - BALL_RADIUS
-        }
     }
 
     //  -- Väggkollision (Vänster/Höger) --
@@ -143,7 +119,7 @@ step_ball :: proc(g: ^Game, dt: f32) -> bool {
     if g.ball_pos.y - BALL_RADIUS < f32(0.0) {
         rl.PlaySound(g.blip_high)
         g.ball_pos.y = f32(10) + BALL_RADIUS
-        g.ball_speed_y = 300.0
+        g.ball_speed_y = math.abs(g.ball_speed_y) // Behåll farten, vänd bara riktningen
     }
 
     // -- Reset vid golvet: börja om samma rum --
