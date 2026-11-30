@@ -45,8 +45,8 @@ step_ball :: proc(g: ^Game, dt: f32) -> bool {
         }
     }
 
-    // -- Nyckeln i rum 7: plockas när bollen träffar den --
-    if g.current_room == 7 && !g.has_key {
+    // -- Nyckeln i rum 7/15: plockas när bollen träffar den --
+    if is_key_room(g.current_room) && !g.has_key {
         if rl.CheckCollisionCircleRec(g.ball_pos, BALL_RADIUS, KEY_RECT) {
             g.has_key = true
             g.score += 5
@@ -54,8 +54,8 @@ step_ball :: proc(g: ^Game, dt: f32) -> bool {
         }
     }
 
-    // -- Kistan i rum 9 --
-    if g.current_room == 9 && !g.box_unlocked {
+    // -- Kistan i rum 9/18 --
+    if is_chest_room(g.current_room) && !g.box_unlocked {
         if rl.CheckCollisionCircleRec(g.ball_pos, BALL_RADIUS, BOX_RECT) {
             if g.has_key {
                 // Upplåst: öppna menyn och frys spelet
@@ -92,8 +92,9 @@ step_ball :: proc(g: ^Game, dt: f32) -> bool {
         hit_offset := g.ball_pos.x - (g.paddle_x + PADDLE_WIDTH/2.0)
         normalized_offset := hit_offset / (PADDLE_WIDTH/2.0)
 
-        g.ball_speed_y = -300.0 // Studsa uppåt med basfart
-        g.ball_speed_x = normalized_offset * 400.0 // Lägg till sidledshastighet
+        base := base_speed_for_room(g.current_room)
+        g.ball_speed_y = -base // Studsa uppåt med levelns basfart
+        g.ball_speed_x = normalized_offset * base * 4.0 / 3.0 // Sidledshastighet (3:4 som tidigare)
 
         // 2. NORMALISERA (Detta fixar hastigheten automatiskt)
         current_speed := math.sqrt(g.ball_speed_x*g.ball_speed_x + g.ball_speed_y*g.ball_speed_y)
@@ -126,7 +127,7 @@ step_ball :: proc(g: ^Game, dt: f32) -> bool {
     // -- Reset vid golvet: börja om samma rum --
     if g.ball_pos.y - BALL_RADIUS > f32(SCREEN_HEIGHT) {
         rl.PlaySound(g.blip_high2)
-        g.has_key = false // Nyckeln måste hämtas igen i rum 7
+        g.has_key = false // Nyckeln måste hämtas igen i nyckelrummet
         reset_room(g, g.current_room) // Bolltapp nollställer blocken som tidigare
         reset_ball(g)
         return false

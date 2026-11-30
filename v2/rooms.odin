@@ -50,39 +50,45 @@ update_portal_scale :: proc(g: ^Game) {
     }
 }
 
+// Samma 3x3-karta för båda leveln. base = 0 för rum 1-9, 9 för rum 10-18.
+// Karta:    base+7 base+8 base+9
+//           base+4 base+5 base+6
+//           base+1 base+2 base+3   (start: base+2)
+spawn_grid_portals :: proc(g: ^Game, base: int) {
+    room := g.current_room - base
+    switch room {
+        case 1:
+            add_portal(g, .UP, base+4)
+            add_portal(g, .RIGHT, base+2)
+        case 2:
+            add_portal(g, .LEFT, base+1)
+            add_portal(g, .RIGHT, base+3)
+        case 3:
+            add_portal(g, .LEFT, base+2)
+            add_portal(g, .UP, base+6)
+        case 4:
+            add_portal(g, .RIGHT, base+5)
+        case 5:
+            add_portal(g, .LEFT, base+4)
+            add_portal(g, .RIGHT, base+6)
+            add_portal(g, .UP, base+8)
+        case 6:
+            add_portal(g, .LEFT, base+5)
+        case 7:
+            add_portal(g, .RIGHT, base+8)
+        case 8:
+            add_portal(g, .LEFT, base+7)
+            add_portal(g, .RIGHT, base+9)
+        case 9:
+            // Väg tillbaka mot nyckelrummet (7/15)
+            add_portal(g, .LEFT, base+8)
+    }
+}
+
 spawn_portals :: proc(g: ^Game) {
     clear_portals(g)
-
-    // Karta:    789
-    //           456
-    //           123   (start: 2)
-    switch g.current_room {
-        case 1:
-            add_portal(g, .UP, 4)
-            add_portal(g, .RIGHT, 2)
-        case 2:
-            add_portal(g, .LEFT, 1)
-            add_portal(g, .RIGHT, 3)
-        case 3:
-            add_portal(g, .LEFT, 2)
-            add_portal(g, .UP, 6)
-        case 4:
-            add_portal(g, .RIGHT, 5)
-        case 5:
-            add_portal(g, .LEFT, 4)
-            add_portal(g, .RIGHT, 6)
-            add_portal(g, .UP, 8)
-        case 6:
-            add_portal(g, .LEFT, 5)
-        case 7:
-            add_portal(g, .RIGHT, 8)
-        case 8:
-            add_portal(g, .LEFT, 7)
-            add_portal(g, .RIGHT, 9)
-        case 9:
-            // Väg tillbaka: 9 -> 8 -> 7 (där nyckeln finns)
-            add_portal(g, .LEFT, 8)
-    }
+    base := level_start_room(level_for_room(g.current_room)) - 1
+    spawn_grid_portals(g, base)
 }
 
 
@@ -108,7 +114,7 @@ set_new_room :: proc(g: ^Game, rm: int) {
 
     // reset game blocks, Töm den nuvarande listan först
     resize(&g.blocks, 0)
-    g.target_speed = 300 // reset bollfart
+    g.target_speed = base_speed_for_room(room) // reset bollfart till levelns basfart
     g.current_room = room
 
     if g.room_saved[idx] {
@@ -116,8 +122,8 @@ set_new_room :: proc(g: ^Game, rm: int) {
         for b in g.saved_blocks[idx] {
             append(&g.blocks, b)
         }
-    } else if room == 2 {
-        // Rum 2 får nya slumpmässiga färger varje gång
+    } else if room == 2 || room == 11 {
+        // Rum 2/11 får nya slumpmässiga färger varje gång
         for template in g.rooms[1] {
             b := template // Kopiera så template-färgerna inte ändras
             b.color = rl.Color{
@@ -129,7 +135,7 @@ set_new_room :: proc(g: ^Game, rm: int) {
             append(&g.blocks, b)
         }
     } else {
-        // Rum 1 och 3-9 kopieras direkt från sin mall
+        // Övriga rum kopieras direkt från sin mall
         for b in g.rooms[idx] {
             append(&g.blocks, b)
         }
@@ -153,5 +159,5 @@ reset_ball :: proc(g: ^Game) {
     g.ball_pos.y = f32(SCREEN_HEIGHT) / 2.0
     g.ball_pos.x = f32(SCREEN_WIDTH) / 2.0
     g.ball_speed_x = 0.0      // Starta utan sidledshastighet
-    g.ball_speed_y = 300.0
+    g.ball_speed_y = base_speed_for_room(g.current_room)
 }

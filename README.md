@@ -20,5 +20,7 @@
 | `Q` | Quit the game |
 | `↑` / `↓`, `Enter` / `Space` or mouse click | Navigate and select in the menu |
 
-The menu contains **Continue**, **End Game**, **Next Room** (jump straight to the next room, `9 → 1`) and **Play Again** (full restart in room 2).
+The menu contains **Continue**, **End Game**, **Next Room** (jump straight to the next room within the current level, `9 → 1` or `18 → 10`) and **Play Again** (full restart in room 2).
+
+There are two levels: rooms **1–9** and rooms **10–18**. Level 2 has darker backgrounds and a faster ball (400 px/s instead of 300 px/s), with its own key in room 15 and chest in room 18. Open the chest in room 9 and choose **Next Level** to continue; after that, "Next Room" stays inside the current level.
 

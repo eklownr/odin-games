@@ -17,8 +17,8 @@ main :: proc() {
     game: Game = {
         ball_pos     = { f32(SCREEN_WIDTH)/2.0,  f32(SCREEN_HEIGHT)/2.0},
         ball_speed_x = 0.0,
-        ball_speed_y = 300.0,
-        target_speed = 300.0,
+        ball_speed_y = base_speed_for_room(2),
+        target_speed = base_speed_for_room(2),
         paddle_x     = f32(SCREEN_WIDTH)/2.0 - PADDLE_WIDTH/2.0,
         paddle_y     = f32(SCREEN_HEIGHT) - 40.0,
         paddle_speed = 500.0,
@@ -81,6 +81,7 @@ main :: proc() {
             switch update_menu(&game) {
                 case .END_GAME:   should_close = true
                 case .NEXT_ROOM: menu_next_room(&game)
+                case .NEXT_LEVEL: menu_next_level(&game)
                 case .PLAY_AGAIN: menu_play_again(&game)
                 case .CONTINUE, .NONE: // inget mer att göra
             }

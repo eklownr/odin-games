@@ -22,6 +22,7 @@ Menu_Action :: enum {
     CONTINUE,
     END_GAME,
     NEXT_ROOM,
+    NEXT_LEVEL,
     PLAY_AGAIN,
 }
 
@@ -35,17 +36,34 @@ menu_box :: proc() -> rl.Rectangle {
     }
 }
 
+// Efter vinst i level 1 ersätts Next Room av Next Level.
+can_go_next_level :: proc(g: ^Game) -> bool {
+    return g.won && level_for_room(g.current_room) < LEVEL_COUNT
+}
+
 menu_item_count :: proc(g: ^Game) -> int {
-    if g.won { return 3 } // Next Room ersätts av meddelandet
+    if g.won {
+        if can_go_next_level(g) { return 4 }
+        return 3 // Sista leveln: bara Continue, End Game och Play Again
+    }
     return 4
 }
 
 menu_item_text :: proc(g: ^Game, i: int) -> cstring {
     if g.won {
-        switch i {
-            case 0: return "Continue"
-            case 1: return "End Game"
-            case 2: return "Play Again"
+        if can_go_next_level(g) {
+            switch i {
+                case 0: return "Continue"
+                case 1: return "End Game"
+                case 2: return "Next Level"
+                case 3: return "Play Again"
+            }
+        } else {
+            switch i {
+                case 0: return "Continue"
+                case 1: return "End Game"
+                case 2: return "Play Again"
+            }
         }
         return ""
     }
@@ -97,16 +115,32 @@ toggle_menu :: proc(g: ^Game) {
 
 menu_activate :: proc(g: ^Game) -> Menu_Action {
     if g.won {
-        // Next Room är borttaget efter vinsten – index 2 är Play Again
-        switch g.menu_index {
-            case 0:
-                close_menu(g)
-                return .CONTINUE
-            case 1:
-                close_menu(g)
-                return .END_GAME
-            case 2:
-                return .PLAY_AGAIN
+        if can_go_next_level(g) {
+            // Next Room är ersatt av Next Level
+            switch g.menu_index {
+                case 0:
+                    close_menu(g)
+                    return .CONTINUE
+                case 1:
+                    close_menu(g)
+                    return .END_GAME
+                case 2:
+                    return .NEXT_LEVEL
+                case 3:
+                    return .PLAY_AGAIN
+            }
+        } else {
+            // Sista leveln: index 2 är Play Again
+            switch g.menu_index {
+                case 0:
+                    close_menu(g)
+                    return .CONTINUE
+                case 1:
+                    close_menu(g)
+                    return .END_GAME
+                case 2:
+                    return .PLAY_AGAIN
+            }
         }
         return .NONE
     }
@@ -126,18 +160,42 @@ menu_activate :: proc(g: ^Game) -> Menu_Action {
     return .NONE
 }
 
-// Hoppa direkt till nästa rum (9 -> 1) utan portalanimationen.
+// Hoppa direkt till nästa rum inom samma level (9 -> 1, 18 -> 10).
 menu_next_room :: proc(g: ^Game) {
-    next := g.current_room + 1
-    if next > ROOM_COUNT { next = 1 }
+    level := level_for_room(g.current_room)
+    first := level_start_room(level)
+    last := level_end_room(level)
 
-    if next == 1 {
+    next := g.current_room + 1
+    if next > last { next = first }
+
+    if next == first {
         g.has_key = false
         g.box_unlocked = false
     }
     g.won = false
 
     reset_room(g, next)
+    reset_ball(g)
+    close_menu(g)
+}
+
+// Fortsätt till level 2 efter segern i rum 9.
+menu_next_level :: proc(g: ^Game) {
+    next_level := level_for_room(g.current_room) + 1
+    if next_level > LEVEL_COUNT { next_level = LEVEL_COUNT }
+
+    g.has_key = false
+    g.box_unlocked = false
+    g.won = false
+    g.missing_key_timer = 0
+    g.state = .PLAY
+    g.transition_timer = 0
+    g.tube_flash = 0
+    g.camera.target = {f32(SCREEN_WIDTH) / 2.0, f32(SCREEN_HEIGHT) / 2.0}
+    g.camera.zoom = 1.0
+
+    reset_room(g, level_start_room(next_level))
     reset_ball(g)
     close_menu(g)
 }
@@ -207,7 +265,13 @@ draw_menu :: proc(g: ^Game) {
     rl.DrawRectangleLinesEx(box, MENU_BORDER, rl.BLACK)
 
     title: cstring = "MENU"
-    if g.won { title = "Level 1 complete!" }
+    if g.won {
+        if level_for_room(g.current_room) == 1 {
+            title = "Level 1 complete!"
+        } else {
+            title = "Level 2 complete!"
+        }
+    }
     draw_centered_text(title, center_x, box.y + MENU_TITLE_Y, MENU_TITLE_SIZE, rl.BLACK)
 
     for i in 0..<menu_item_count(g) {
@@ -218,7 +282,7 @@ draw_menu :: proc(g: ^Game) {
         draw_centered_text(menu_item_text(g, i), center_x, y, MENU_ITEM_SIZE, rl.BLACK)
     }
 
-    if g.won {
-        draw_centered_text("Level 2 coming soon", center_x, box.y + MENU_FOOTER_Y, MENU_FOOTER_SIZE, rl.BLACK)
+    if g.won && level_for_room(g.current_room) == LEVEL_COUNT {
+        draw_centered_text("All levels cleared", center_x, box.y + MENU_FOOTER_Y, MENU_FOOTER_SIZE, rl.BLACK)
     }
 }

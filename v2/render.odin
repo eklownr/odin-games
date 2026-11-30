@@ -94,9 +94,9 @@ draw_portal :: proc(portal: Portal) {
 }
 
 
-// -- Nyckeln i rum 7: gul nyckel med hål, skaft och tänder --
+// -- Nyckeln i rum 7/15: gul nyckel med hål, skaft och tänder --
 draw_key :: proc(g: ^Game) {
-    if g.current_room != 7 || g.has_key { return }
+    if !is_key_room(g.current_room) || g.has_key { return }
 
     x := KEY_RECT.x
     y := KEY_RECT.y
@@ -107,9 +107,9 @@ draw_key :: proc(g: ^Game) {
     rl.DrawCircleV(rl.Vector2{x + 10.0, y + 10.0}, 4.0, room_bg(g.current_room))
 }
 
-// -- Kistan i rum 9: brun kista med stort nyckelhål --
+// -- Kistan i rum 9/18: brun kista med stort nyckelhål --
 draw_box :: proc(g: ^Game) {
-    if g.current_room != 9 { return }
+    if !is_chest_room(g.current_room) { return }
 
     r := BOX_RECT
     rl.DrawRectangleRounded(r, 0.12, 0, BOX_BORDER)
@@ -125,16 +125,11 @@ draw_box :: proc(g: ^Game) {
 }
 
 
-// -- Stor 7-segment-siffra på bakgrunden (ca 50% transparant svart) --
-draw_room_digit :: proc(digit: int) {
+// -- 7-segment-siffra på bakgrunden --
+draw_7seg_digit :: proc(digit: int, x, y, w, h, t: f32, color: rl.Color) {
     if digit < 0 || digit > 9 { return }
 
-    x: f32 = (f32(SCREEN_WIDTH) - 200.0) / 2.0
-    y: f32 = (f32(SCREEN_HEIGHT) - 340.0) / 2.0
-    w: f32 = 200.0
-    h: f32 = 340.0
-    t: f32 = 26.0
-    vlen: f32 = (h - 3.0 * t) / 2.0
+    vlen := (h - 3.0 * t) / 2.0
 
     // a=överst, b=övre höger, c=nedre höger, d=nederst,
     // e=nedre vänster, f=övre vänster, g=mitten
@@ -151,8 +146,32 @@ draw_room_digit :: proc(digit: int) {
     mask := ROOM_SEGMENTS[digit]
     for i in 0..<7 {
         if ((mask >> u8(i)) & 1) != 0 {
-            rl.DrawRectangleRec(segs[i], ROOM_DIGIT_COLOR)
+            rl.DrawRectangleRec(segs[i], color)
         }
+    }
+}
+
+// Rumsnummer: en siffra i level 1, två siffror i level 2
+draw_room_number :: proc(room: int) {
+    color := ROOM_DIGIT_COLOR
+    if level_for_room(room) == 2 { color = ROOM_DIGIT_COLOR_DARK }
+
+    if room >= 10 {
+        w: f32 = 110.0
+        h: f32 = 220.0
+        t: f32 = 16.0
+        gap: f32 = 24.0
+        x := (f32(SCREEN_WIDTH) - (2.0*w + gap)) / 2.0
+        y := (f32(SCREEN_HEIGHT) - h) / 2.0
+        draw_7seg_digit(room / 10, x, y, w, h, t, color)
+        draw_7seg_digit(room % 10, x + w + gap, y, w, h, t, color)
+    } else {
+        w: f32 = 200.0
+        h: f32 = 340.0
+        t: f32 = 26.0
+        x := (f32(SCREEN_WIDTH) - w) / 2.0
+        y := (f32(SCREEN_HEIGHT) - h) / 2.0
+        draw_7seg_digit(room, x, y, w, h, t, color)
     }
 }
 
@@ -178,10 +197,10 @@ draw_game :: proc(g: ^Game) {
     }
     rl.ClearBackground(bg)
 
-    // Stor siffra på bakgrunden: nuvarande rum, mål-rum när röret börjar
-    digit := g.current_room
-    if g.state == .TUBE || g.state == .ZOOM_OUT { digit = g.pending_room }
-    draw_room_digit(digit)
+    // Stort rumsnummer på bakgrunden: nuvarande rum, mål-rum när röret börjar
+    number := g.current_room
+    if g.state == .TUBE || g.state == .ZOOM_OUT { number = g.pending_room }
+    draw_room_number(number)
 
     // Allt i världen ritas genom kameran (zoom bara under animationen)
     rl.BeginMode2D(g.camera)
