@@ -158,27 +158,44 @@ draw_sword :: proc(g: ^Game) {
     rl.DrawCircleV(rl.Vector2{r.x + 18.0, r.y + 26.0}, 8.0, SWORD_COLOR)
 }
 
-// -- Monstret i rum 18: kropp, ögon och armar som svänger --
-draw_monster :: proc(g: ^Game) {
-    if !is_monster_room(g.current_room) || g.monster_defeated { return }
-
-    r := monster_rect(g)
-    swing := 18.0 * math.sin(g.monster_phase * 2.0)
-    body, border := monster_colors(g)
+// -- Monsterform som skalas: används av stora monstret och de fyra små --
+draw_monster_shape :: proc(r: rl.Rectangle, phase: f32, hits: int) {
+    s := r.width / MONSTER_SIZE.x
+    body, border := monster_colors_for_hits(hits)
+    swing := 18.0 * s * math.sin(phase * 2.0)
 
     // Armar först, så kroppen ritas ovanpå dem
-    rl.DrawLineEx({r.x + 18.0, r.y + 42.0}, {r.x - 12.0, r.y + 42.0 + swing}, 12.0, border)
-    rl.DrawLineEx({r.x + r.width - 18.0, r.y + 42.0}, {r.x + r.width + 12.0, r.y + 42.0 - swing}, 12.0, border)
+    arm_y := r.y + 42.0 * s
+    rl.DrawLineEx({r.x + 18.0*s, arm_y}, {r.x - 12.0*s, arm_y + swing}, 12.0*s, border)
+    rl.DrawLineEx({r.x + r.width - 18.0*s, arm_y}, {r.x + r.width + 12.0*s, arm_y - swing}, 12.0*s, border)
 
     rl.DrawRectangleRounded(r, 0.3, 0, border)
-    inner := rl.Rectangle{r.x + 5.0, r.y + 5.0, r.width - 10.0, r.height - 10.0}
+    inner := rl.Rectangle{r.x + 5.0*s, r.y + 5.0*s, r.width - 10.0*s, r.height - 10.0*s}
     rl.DrawRectangleRounded(inner, 0.3, 0, body)
 
-    eye_y := r.y + 22.0
-    rl.DrawCircleV(rl.Vector2{r.x + 55.0, eye_y}, 12.0, MONSTER_EYE)
-    rl.DrawCircleV(rl.Vector2{r.x + 125.0, eye_y}, 12.0, MONSTER_EYE)
-    rl.DrawCircleV(rl.Vector2{r.x + 58.0, eye_y + 2.0}, 5.0, MONSTER_PUPIL)
-    rl.DrawCircleV(rl.Vector2{r.x + 128.0, eye_y + 2.0}, 5.0, MONSTER_PUPIL)
+    eye_y := r.y + 22.0 * s
+    left_x := r.x + 55.0 * s
+    right_x := r.x + 125.0 * s
+    rl.DrawCircleV({left_x, eye_y}, 12.0*s, MONSTER_EYE)
+    rl.DrawCircleV({right_x, eye_y}, 12.0*s, MONSTER_EYE)
+    rl.DrawCircleV({left_x + 3.0*s, eye_y + 2.0*s}, 5.0*s, MONSTER_PUPIL)
+    rl.DrawCircleV({right_x + 3.0*s, eye_y + 2.0*s}, 5.0*s, MONSTER_PUPIL)
+}
+
+// -- Stora monstret i rum 18 --
+draw_monster :: proc(g: ^Game) {
+    if !is_monster_room(g.current_room) || g.monster_defeated { return }
+    draw_monster_shape(monster_rect(g), g.monster_phase, g.monster_hits)
+}
+
+// -- De fyra små monstren i rum 2 --
+draw_small_monsters :: proc(g: ^Game) {
+    if !is_small_monster_room(g.current_room) { return }
+    for i in 0..<len(g.small_monsters) {
+        m := g.small_monsters[i]
+        if m.defeated { continue }
+        draw_monster_shape(small_monster_rect(g, i), m.phase, m.hits)
+    }
 }
 
 
@@ -295,11 +312,12 @@ draw_game :: proc(g: ^Game) {
         draw_portal(portal)
     }
 
-    // -- Nyckel (7/15), svärd (16), kista (9) och monster (18) --
+    // -- Nyckel (7), svärd (16), kista (9), monster (18) och rum 2:s små monster --
     draw_key(g)
     draw_sword(g)
     draw_box(g)
     draw_monster(g)
+    draw_small_monsters(g)
 
     // -- Rita Paddel --
     rect_pad := rl.Rectangle{g.paddle_x, g.paddle_y, PADDLE_WIDTH, PADDLE_HEIGHT}

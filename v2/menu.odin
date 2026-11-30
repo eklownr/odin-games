@@ -178,6 +178,7 @@ menu_next_room :: proc(g: ^Game) {
         g.monster_phase = 0
         g.monster_x = MONSTER_CENTER_X
     }
+    reset_small_monsters(g)
     g.won = false
 
     reset_room(g, next)
@@ -197,6 +198,7 @@ menu_next_level :: proc(g: ^Game) {
     g.monster_hits = 0
     g.monster_phase = 0
     g.monster_x = MONSTER_CENTER_X
+    reset_small_monsters(g)
     g.won = false
     g.missing_key_timer = 0
     g.state = .PLAY
@@ -221,6 +223,7 @@ menu_play_again :: proc(g: ^Game) {
     g.monster_hits = 0
     g.monster_phase = 0
     g.monster_x = MONSTER_CENTER_X
+    reset_small_monsters(g)
     g.won = false
     g.missing_key_timer = 0
     g.state = .PLAY

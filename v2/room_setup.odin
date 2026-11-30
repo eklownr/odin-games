@@ -9,13 +9,8 @@ import rl "vendor:raylib"
 init_rooms :: proc(g: ^Game) {
     build_room_templates(g)
 
-    // Starta på rum 2
-    for b in g.rooms[1] {
-        append(&g.blocks, b)
-    }
-
-    // Portaler är alltid öppna – de är enda sättet att byta rum
-    spawn_portals(g)
+    // Starta på rum 2 (inga block – fyra små monster i stället)
+    set_new_room(g, 2)
 }
 
 // Lägg till ett block i level 2:s 7x4-grid (rad 0-3, kolumn 0-6)
@@ -75,7 +70,7 @@ build_room_templates :: proc(g: ^Game) {
             append(&g.rooms[0], block)
         }
 
-        // Rum 2: pil upp
+        // Mall för rum 11: pil upp (rum 2 har inga block, bara små monster)
         arrow := (row == 0 && col == 3) ||
                  (row == 1 && col >= 2 && col <= 4) ||
                  (row == 2 && col >= 1 && col <= 5) ||

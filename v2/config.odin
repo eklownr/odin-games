@@ -1,6 +1,7 @@
 package main
 
 import rl "vendor:raylib"
+import "core:math"
 
 
 // --- Konstanter ---
@@ -66,6 +67,10 @@ is_monster_room :: proc(room: int) -> bool {
     return room == 18
 }
 
+is_small_monster_room :: proc(room: int) -> bool {
+    return room == 2
+}
+
 // --- Rum-animation: zoom in på bollen, studs i rör, zoom ut ---
 ANIM_ZOOM_MAX        :: 6.0      // Hur mycket kameran zoomar in
 ANIM_ZOOM_IN_TIME    :: 0.6      // Sekunder
@@ -109,6 +114,19 @@ MONSTER_BODY_RED    := rl.Color{225, 70, 70, 255}   // röd kropp efter första 
 MONSTER_BORDER_RED  := rl.Color{130, 25, 25, 255}  // mörkröd kant
 MONSTER_EYE       := rl.Color{255, 255, 255, 255}
 MONSTER_PUPIL     := rl.Color{20, 20, 30, 255}
+
+// Fyra små monster i rum 2: en per blockrad, samma storlek som ett block
+SMALL_MONSTER_SIZE    :: BLOCK_SIZE // 90x30
+SMALL_MONSTER_Y       := [4]f32{50.0, 100.0, 150.0, 200.0}
+SMALL_MONSTER_CENTER_X := [4]f32{700.0, 520.0, 280.0, 120.0}
+SMALL_MONSTER_AMPLITUDE :: 55.0 // 700 + 55 + 45 = 800, precis innanför kanten
+SMALL_MONSTER_PERIOD    :: MONSTER_PERIOD
+
+Small_Monster :: struct {
+    phase:    f32,
+    hits:     int,
+    defeated: bool,
+}
 
 // Stor halvtransparent 7-segment-siffra på bakgrunden
 ROOM_DIGIT_COLOR      := rl.Color{0, 0, 0, 128}       // svart, ca 50% transparant (level 1)
@@ -243,6 +261,7 @@ Game :: struct {
     monster_hits:     int,    // Antal träffar på monstret (0-2)
     monster_phase:    f32,    // Fas i monstrets sinusrörelse
     monster_x:        f32,    // Monstrets mitt-x just nu
+    small_monsters:   [4]Small_Monster, // Rum 2:s fyra små monster
     won:              bool,   // Spelet fryst efter segern
     missing_key_timer: f32,   // Återstående tid för "Nyckel saknas"/"Svärd saknas"
 
@@ -251,12 +270,16 @@ Game :: struct {
     room_saved:   [ROOM_COUNT]bool,
 }
 
-// Monstret är grönt tills första träffen, därefter rött
-monster_colors :: proc(g: ^Game) -> (rl.Color, rl.Color) {
-    if g.monster_hits > 0 {
+// Monstren är gröna tills första träffen, därefter röda
+monster_colors_for_hits :: proc(hits: int) -> (rl.Color, rl.Color) {
+    if hits > 0 {
         return MONSTER_BODY_RED, MONSTER_BORDER_RED
     }
     return MONSTER_BODY_GREEN, MONSTER_BORDER_GREEN
+}
+
+monster_colors :: proc(g: ^Game) -> (rl.Color, rl.Color) {
+    return monster_colors_for_hits(g.monster_hits)
 }
 
 // Monsterets kollisionsyta, flyttas av sinusvågen i update_game
@@ -266,5 +289,23 @@ monster_rect :: proc(g: ^Game) -> rl.Rectangle {
         y      = MONSTER_Y,
         width  = MONSTER_SIZE.x,
         height = MONSTER_SIZE.y,
+    }
+}
+
+reset_small_monsters :: proc(g: ^Game) {
+    for i in 0..<len(g.small_monsters) {
+        g.small_monsters[i] = Small_Monster{}
+    }
+}
+
+// Kollisionsytan för ett av de fyra små monstren i rum 2
+small_monster_rect :: proc(g: ^Game, i: int) -> rl.Rectangle {
+    m := g.small_monsters[i]
+    cx := SMALL_MONSTER_CENTER_X[i] + math.sin(m.phase) * SMALL_MONSTER_AMPLITUDE
+    return rl.Rectangle{
+        x      = cx - SMALL_MONSTER_SIZE.x / 2.0,
+        y      = SMALL_MONSTER_Y[i],
+        width  = SMALL_MONSTER_SIZE.x,
+        height = SMALL_MONSTER_SIZE.y,
     }
 }

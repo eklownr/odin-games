@@ -9,6 +9,13 @@ clear_portals :: proc(g: ^Game) {
 }
 
 portal_scale_for :: proc(g: ^Game) -> f32 {
+    // I rum 2 växer portalerna när alla små monster är borta
+    if is_small_monster_room(g.current_room) {
+        for m in g.small_monsters {
+            if !m.defeated { return 1.0 }
+        }
+        return PORTAL_CLEAR_SCALE
+    }
     if len(g.blocks) == 0 { return PORTAL_CLEAR_SCALE }
     return 1.0
 }
@@ -122,8 +129,8 @@ set_new_room :: proc(g: ^Game, rm: int) {
         for b in g.saved_blocks[idx] {
             append(&g.blocks, b)
         }
-    } else if room == 2 || room == 11 {
-        // Rum 2/11 får nya slumpmässiga färger varje gång
+    } else if room == 11 {
+        // Rum 11 får nya slumpmässiga färger varje gång (samma pilmall som förr)
         for template in g.rooms[1] {
             b := template // Kopiera så template-färgerna inte ändras
             b.color = rl.Color{
@@ -134,6 +141,8 @@ set_new_room :: proc(g: ^Game, rm: int) {
             }
             append(&g.blocks, b)
         }
+    } else if room == 2 {
+        // Rum 2 har inga block – de fyra små monstren är hindret
     } else {
         // Övriga rum kopieras direkt från sin mall
         for b in g.rooms[idx] {

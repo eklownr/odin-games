@@ -89,6 +89,33 @@ step_ball :: proc(g: ^Game, dt: f32) -> bool {
         }
     }
 
+    // -- Fyra små monster i rum 2: två träffar vardera, bollen räcker --
+    if is_small_monster_room(g.current_room) {
+        for i in 0..<len(g.small_monsters) {
+            m := &g.small_monsters[i]
+            if m.defeated { continue }
+
+            if rl.CheckCollisionCircleRec(g.ball_pos, BALL_RADIUS, small_monster_rect(g, i)) {
+                m.hits += 1
+                rl.PlaySound(g.blip_high2)
+
+                // Studsa tillbaka åt det håll bollen kom ifrån, så samma
+                // fysiksteg inte räknar en till träff
+                r := small_monster_rect(g, i)
+                if g.ball_speed_y > 0 {
+                    g.ball_pos.y = r.y - BALL_RADIUS - 1.0
+                    g.ball_speed_y = -math.abs(g.ball_speed_y)
+                } else {
+                    g.ball_pos.y = r.y + r.height + BALL_RADIUS + 1.0
+                    g.ball_speed_y = math.abs(g.ball_speed_y)
+                }
+
+                if m.hits >= 2 { m.defeated = true }
+                return false
+            }
+        }
+    }
+
     // -- Monstret i rum 18 (level 2): två träffar med svärdet --
     if is_monster_room(g.current_room) && !g.monster_defeated {
         if rl.CheckCollisionCircleRec(g.ball_pos, BALL_RADIUS, monster_rect(g)) {
@@ -106,10 +133,15 @@ step_ball :: proc(g: ^Game, dt: f32) -> bool {
                     return false
                 }
 
-                // Första träffen: monstret fördubblar sin fart. Putta ut bollen
-                // under monstret så nästa fysiksteg inte räknar en till träff.
-                g.ball_pos.y = MONSTER_Y + MONSTER_SIZE.y + BALL_RADIUS + 1.0
-                g.ball_speed_y = math.abs(g.ball_speed_y)
+                // Första träffen: monstret fördubblar sin fart. Studsa tillbaka
+                // åt det håll bollen kom ifrån.
+                if g.ball_speed_y > 0 {
+                    g.ball_pos.y = MONSTER_Y - BALL_RADIUS - 1.0
+                    g.ball_speed_y = -math.abs(g.ball_speed_y)
+                } else {
+                    g.ball_pos.y = MONSTER_Y + MONSTER_SIZE.y + BALL_RADIUS + 1.0
+                    g.ball_speed_y = math.abs(g.ball_speed_y)
+                }
                 return false
             }
 
@@ -175,6 +207,7 @@ step_ball :: proc(g: ^Game, dt: f32) -> bool {
         g.has_key = false    // Nyckeln måste hämtas igen i nyckelrummet
         g.has_sword = false  // Svärdet måste hämtas igen i rum 16
         g.monster_hits = 0   // Monstret börjar om från första träffen
+        reset_small_monsters(g) // Även de fyra små monstren börjar om
         reset_room(g, g.current_room) // Bolltapp nollställer blocken som tidigare
         reset_ball(g)
         return false
@@ -275,6 +308,12 @@ update_game :: proc(g: ^Game, dt: f32) {
     // Efter första träffen rör sig monstret dubbelt så snabbt
     g.monster_phase += frame_dt * (2.0 * math.PI / MONSTER_PERIOD) * (1.0 + f32(g.monster_hits))
     g.monster_x = MONSTER_CENTER_X + math.sin(g.monster_phase) * MONSTER_AMPLITUDE
+
+    // De fyra små monstren i rum 2 rör sig på samma sätt, var för sig
+    for i in 0..<len(g.small_monsters) {
+        m := &g.small_monsters[i]
+        m.phase += frame_dt * (2.0 * math.PI / SMALL_MONSTER_PERIOD) * (1.0 + f32(m.hits))
+    }
 
     // Portaler växer direkt när alla block är borta (även hittboxen)
     update_portal_scale(g)
