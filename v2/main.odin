@@ -47,6 +47,11 @@ main :: proc() {
         menu_index        = 0,
         has_key           = false,
         box_unlocked      = false,
+        has_sword         = false,
+        monster_defeated  = false,
+        monster_hits      = 0,
+        monster_phase     = 0,
+        monster_x         = MONSTER_CENTER_X,
         won               = false,
         missing_key_timer = 0,
     }

@@ -2,6 +2,7 @@ package main
 
 import rl "vendor:raylib"
 import "core:fmt"
+import "core:math"
 
 
 room_bg :: proc(room: int) -> rl.Color {
@@ -125,6 +126,52 @@ draw_box :: proc(g: ^Game) {
 }
 
 
+// -- Svärdet i rum 16: stillastående och centrerat, ritat med primitiver --
+draw_sword :: proc(g: ^Game) {
+    if !is_sword_room(g.current_room) || g.has_sword { return }
+
+    r := SWORD_RECT
+    // Klinga med kant
+    rl.DrawRectangleRec(rl.Rectangle{r.x + 43.0, r.y + 16.0, 114.0, 22.0}, SWORD_EDGE)
+    rl.DrawRectangleRec(rl.Rectangle{r.x + 45.0, r.y + 18.0, 110.0, 18.0}, SWORD_COLOR)
+    // Spets
+    rl.DrawTriangle(
+        {r.x + 155.0, r.y + 9.0},
+        {r.x + 179.0, r.y + 27.0},
+        {r.x + 155.0, r.y + 45.0},
+        SWORD_COLOR,
+    )
+    // Parerstång och handtag med knopp
+    rl.DrawRectangleRec(rl.Rectangle{r.x + 38.0, r.y + 5.0, 10.0, 44.0}, SWORD_EDGE)
+    rl.DrawRectangleRec(rl.Rectangle{r.x + 40.0, r.y + 7.0, 6.0, 40.0}, SWORD_COLOR)
+    rl.DrawRectangleRec(rl.Rectangle{r.x + 18.0, r.y + 20.0, 22.0, 12.0}, SWORD_EDGE)
+    rl.DrawCircleV(rl.Vector2{r.x + 18.0, r.y + 26.0}, 8.0, SWORD_COLOR)
+}
+
+// -- Monstret i rum 18: kropp, ögon och armar som svänger --
+draw_monster :: proc(g: ^Game) {
+    if !is_monster_room(g.current_room) || g.monster_defeated { return }
+
+    r := monster_rect(g)
+    swing := 18.0 * math.sin(g.monster_phase * 2.0)
+    body, border := monster_colors(g)
+
+    // Armar först, så kroppen ritas ovanpå dem
+    rl.DrawLineEx({r.x + 18.0, r.y + 42.0}, {r.x - 12.0, r.y + 42.0 + swing}, 12.0, border)
+    rl.DrawLineEx({r.x + r.width - 18.0, r.y + 42.0}, {r.x + r.width + 12.0, r.y + 42.0 - swing}, 12.0, border)
+
+    rl.DrawRectangleRounded(r, 0.3, 0, border)
+    inner := rl.Rectangle{r.x + 5.0, r.y + 5.0, r.width - 10.0, r.height - 10.0}
+    rl.DrawRectangleRounded(inner, 0.3, 0, body)
+
+    eye_y := r.y + 22.0
+    rl.DrawCircleV(rl.Vector2{r.x + 55.0, eye_y}, 12.0, MONSTER_EYE)
+    rl.DrawCircleV(rl.Vector2{r.x + 125.0, eye_y}, 12.0, MONSTER_EYE)
+    rl.DrawCircleV(rl.Vector2{r.x + 58.0, eye_y + 2.0}, 5.0, MONSTER_PUPIL)
+    rl.DrawCircleV(rl.Vector2{r.x + 128.0, eye_y + 2.0}, 5.0, MONSTER_PUPIL)
+}
+
+
 // -- 7-segment-siffra på bakgrunden --
 draw_7seg_digit :: proc(digit: int, x, y, w, h, t: f32, color: rl.Color) {
     if digit < 0 || digit > 9 { return }
@@ -238,9 +285,11 @@ draw_game :: proc(g: ^Game) {
         draw_portal(portal)
     }
 
-    // -- Nyckel (rum 7) och kista (rum 9) --
+    // -- Nyckel (7/15), svärd (16), kista (9) och monster (18) --
     draw_key(g)
+    draw_sword(g)
     draw_box(g)
+    draw_monster(g)
 
     // -- Rita Paddel --
     rect_pad := rl.Rectangle{g.paddle_x, g.paddle_y, PADDLE_WIDTH, PADDLE_HEIGHT}
@@ -272,9 +321,10 @@ draw_game :: proc(g: ^Game) {
     if g.state != .PLAY { hud_color = rl.WHITE }
     rl.DrawText(score_text, 10, 10, 24, hud_color)
 
-    // Påminnelse om nyckeln (utanför kameran)
+    // Påminnelse om nyckeln eller svärdet (utanför kameran)
     if g.missing_key_timer > 0 {
         msg: cstring = "Nyckel saknas"
+        if is_monster_room(g.current_room) { msg = "Svärd saknas" }
         w := rl.MeasureText(msg, 24)
         rl.DrawText(msg, i32(SCREEN_WIDTH)/2 - w/2, 240, 24, rl.DARKGRAY)
     }

@@ -172,6 +172,11 @@ menu_next_room :: proc(g: ^Game) {
     if next == first {
         g.has_key = false
         g.box_unlocked = false
+        g.has_sword = false
+        g.monster_defeated = false
+        g.monster_hits = 0
+        g.monster_phase = 0
+        g.monster_x = MONSTER_CENTER_X
     }
     g.won = false
 
@@ -187,6 +192,11 @@ menu_next_level :: proc(g: ^Game) {
 
     g.has_key = false
     g.box_unlocked = false
+    g.has_sword = false
+    g.monster_defeated = false
+    g.monster_hits = 0
+    g.monster_phase = 0
+    g.monster_x = MONSTER_CENTER_X
     g.won = false
     g.missing_key_timer = 0
     g.state = .PLAY
@@ -195,7 +205,8 @@ menu_next_level :: proc(g: ^Game) {
     g.camera.target = {f32(SCREEN_WIDTH) / 2.0, f32(SCREEN_HEIGHT) / 2.0}
     g.camera.zoom = 1.0
 
-    reset_room(g, level_start_room(next_level))
+    // Level 1 börjar i rum 2, level 2 i rum 11
+    reset_room(g, level_start_room(next_level) + 1)
     reset_ball(g)
     close_menu(g)
 }
@@ -205,6 +216,11 @@ menu_play_again :: proc(g: ^Game) {
     g.score = 0
     g.has_key = false
     g.box_unlocked = false
+    g.has_sword = false
+    g.monster_defeated = false
+    g.monster_hits = 0
+    g.monster_phase = 0
+    g.monster_x = MONSTER_CENTER_X
     g.won = false
     g.missing_key_timer = 0
     g.state = .PLAY

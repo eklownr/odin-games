@@ -54,7 +54,16 @@ step_ball :: proc(g: ^Game, dt: f32) -> bool {
         }
     }
 
-    // -- Kistan i rum 9/18 --
+    // -- Svärdet i rum 16: plockas när bollen träffar det --
+    if is_sword_room(g.current_room) && !g.has_sword {
+        if rl.CheckCollisionCircleRec(g.ball_pos, BALL_RADIUS, SWORD_RECT) {
+            g.has_sword = true
+            g.score += 5
+            rl.PlaySound(g.blip_high2)
+        }
+    }
+
+    // -- Kistan i rum 9 (level 1) --
     if is_chest_room(g.current_room) && !g.box_unlocked {
         if rl.CheckCollisionCircleRec(g.ball_pos, BALL_RADIUS, BOX_RECT) {
             if g.has_key {
@@ -75,6 +84,42 @@ step_ball :: proc(g: ^Game, dt: f32) -> bool {
                 g.ball_pos.y = BOX_RECT.y - BALL_RADIUS
             } else {
                 g.ball_pos.y = BOX_RECT.y + BOX_RECT.height + BALL_RADIUS
+            }
+            g.ball_speed_y *= -1.0
+        }
+    }
+
+    // -- Monstret i rum 18 (level 2): två träffar med svärdet --
+    if is_monster_room(g.current_room) && !g.monster_defeated {
+        if rl.CheckCollisionCircleRec(g.ball_pos, BALL_RADIUS, monster_rect(g)) {
+            if g.has_sword {
+                g.monster_hits += 1
+                rl.PlaySound(g.blip_high2)
+
+                if g.monster_hits >= 2 {
+                    // Andra träffen: monstret försvinner och spelet är vunnet
+                    g.monster_defeated = true
+                    g.won = true
+                    g.ball_speed_x = 0
+                    g.ball_speed_y = 0
+                    open_menu(g)
+                    return false
+                }
+
+                // Första träffen: monstret fördubblar sin fart. Putta ut bollen
+                // under monstret så nästa fysiksteg inte räknar en till träff.
+                g.ball_pos.y = MONSTER_Y + MONSTER_SIZE.y + BALL_RADIUS + 1.0
+                g.ball_speed_y = math.abs(g.ball_speed_y)
+                return false
+            }
+
+            // Utan svärd: kort meddelande och studsa ut bollen ur monstret
+            g.missing_key_timer = MISSING_SWORD_TIME
+            rl.PlaySound(g.blip_low)
+            if g.ball_speed_y > 0 {
+                g.ball_pos.y = MONSTER_Y - BALL_RADIUS - 1.0
+            } else {
+                g.ball_pos.y = MONSTER_Y + MONSTER_SIZE.y + BALL_RADIUS + 1.0
             }
             g.ball_speed_y *= -1.0
         }
@@ -127,7 +172,9 @@ step_ball :: proc(g: ^Game, dt: f32) -> bool {
     // -- Reset vid golvet: börja om samma rum --
     if g.ball_pos.y - BALL_RADIUS > f32(SCREEN_HEIGHT) {
         rl.PlaySound(g.blip_high2)
-        g.has_key = false // Nyckeln måste hämtas igen i nyckelrummet
+        g.has_key = false    // Nyckeln måste hämtas igen i nyckelrummet
+        g.has_sword = false  // Svärdet måste hämtas igen i rum 16
+        g.monster_hits = 0   // Monstret börjar om från första träffen
         reset_room(g, g.current_room) // Bolltapp nollställer blocken som tidigare
         reset_ball(g)
         return false
@@ -223,6 +270,11 @@ update_game :: proc(g: ^Game, dt: f32) {
         g.missing_key_timer -= frame_dt
         if g.missing_key_timer < 0 { g.missing_key_timer = 0 }
     }
+
+    // Monstret i rum 18 färdas fram och tillbaka i en sinusvåg
+    // Efter första träffen rör sig monstret dubbelt så snabbt
+    g.monster_phase += frame_dt * (2.0 * math.PI / MONSTER_PERIOD) * (1.0 + f32(g.monster_hits))
+    g.monster_x = MONSTER_CENTER_X + math.sin(g.monster_phase) * MONSTER_AMPLITUDE
 
     // Portaler växer direkt när alla block är borta (även hittboxen)
     update_portal_scale(g)

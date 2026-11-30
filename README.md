@@ -22,5 +22,5 @@
 
 The menu contains **Continue**, **End Game**, **Next Room** (jump straight to the next room within the current level, `9 → 1` or `18 → 10`) and **Play Again** (full restart in room 2).
 
-There are two levels: rooms **1–9** and rooms **10–18**. Level 2 has darker backgrounds and a faster ball (400 px/s instead of 300 px/s), with its own key in room 15 and chest in room 18. Open the chest in room 9 and choose **Next Level** to continue; after that, "Next Room" stays inside the current level.
+There are two levels: rooms **1–9** and rooms **10–18** (level 2 starts in room **11**). Level 2 has darker backgrounds, denser block patterns and a faster ball (400 px/s instead of 300 px/s). It ends with a sword in room 16 and a flying monster in room 18: collect the sword, then hit the monster twice – the first hit turns it red and doubles its speed, the second makes it disappear. In level 1, collect the key in room 7, open the chest in room 9 and choose **Next Level** to continue; "Next Room" stays inside the current level.
 

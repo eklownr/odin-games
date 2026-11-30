@@ -48,13 +48,22 @@ base_speed_for_room :: proc(room: int) -> f32 {
     return base_speed_for_level(level_for_room(room))
 }
 
-// Nyckel och kista per level: 7/9 i level 1, 15/18 i level 2
+// Nyckel bara i level 1 (rum 7), kista bara i level 1 (rum 9).
+// I level 2 ersätts kistan av ett monster i rum 18 och ett svärd i rum 16.
 is_key_room :: proc(room: int) -> bool {
-    return room == 7 || room == 15
+    return room == 7
 }
 
 is_chest_room :: proc(room: int) -> bool {
-    return room == 9 || room == 18
+    return room == 9
+}
+
+is_sword_room :: proc(room: int) -> bool {
+    return room == 16
+}
+
+is_monster_room :: proc(room: int) -> bool {
+    return room == 18
 }
 
 // --- Rum-animation: zoom in på bollen, studs i rör, zoom ut ---
@@ -79,6 +88,24 @@ BOX_RECT  :: rl.Rectangle{350.0, 120.0, 100.0, 90.0}
 KEY_COLOR      := rl.Color{255, 203, 50, 255}
 BOX_COLOR      := rl.Color{150, 90, 45, 255}
 BOX_BORDER     := rl.Color{90, 50, 25, 255}
+
+// --- Svärd och monster i level 2 ---
+MISSING_SWORD_TIME :: 1.5        // Sekunder som "Svärd saknas" visas
+SWORD_RECT  :: rl.Rectangle{310.0, 100.0, 180.0, 60.0} // 2x2 block, still och centrerad i x
+SWORD_COLOR := rl.Color{225, 235, 250, 255}
+SWORD_EDGE  := rl.Color{60, 70, 95, 255}
+
+MONSTER_SIZE      :: rl.Vector2{180.0, 60.0} // 2x2 block
+MONSTER_Y         :: 40.0
+MONSTER_CENTER_X  :: 400.0
+MONSTER_AMPLITUDE :: 280.0 // Sinusvåg: x = 400 +/- 280
+MONSTER_PERIOD    :: 4.0   // Sekunder per hela fram-och-tillbaka-sväng
+MONSTER_BODY_GREEN  := rl.Color{95, 205, 125, 255}  // grön kropp från början
+MONSTER_BORDER_GREEN:= rl.Color{30, 80, 45, 255}    // mörkgrön kant
+MONSTER_BODY_RED    := rl.Color{225, 70, 70, 255}   // röd kropp efter första träffen
+MONSTER_BORDER_RED  := rl.Color{130, 25, 25, 255}  // mörkröd kant
+MONSTER_EYE       := rl.Color{255, 255, 255, 255}
+MONSTER_PUPIL     := rl.Color{20, 20, 30, 255}
 
 // Stor halvtransparent 7-segment-siffra på bakgrunden
 ROOM_DIGIT_COLOR      := rl.Color{0, 0, 0, 128}       // svart, ca 50% transparant (level 1)
@@ -205,13 +232,36 @@ Game :: struct {
     menu_open:        bool,
     menu_index:       int,
 
-    // Nyckel/kista och seger
-    has_key:          bool,   // Nyckeln hämtad i rum 7/15 (tappas vid bolltapp)
-    box_unlocked:     bool,   // Kistan i rum 9/18 öppnad
+    // Nyckel/kista, svärd/monster och seger
+    has_key:          bool,   // Nyckeln hämtad i rum 7 (tappas vid bolltapp)
+    box_unlocked:     bool,   // Kistan i rum 9 öppnad (level 1)
+    has_sword:        bool,   // Svärdet hämtat i rum 16 (tappas vid bolltapp)
+    monster_defeated: bool,   // Monstret i rum 18 besegrat (level 2)
+    monster_hits:     int,    // Antal träffar på monstret (0-2)
+    monster_phase:    f32,    // Fas i monstrets sinusrörelse
+    monster_x:        f32,    // Monstrets mitt-x just nu
     won:              bool,   // Spelet fryst efter segern
-    missing_key_timer: f32,   // Återstående tid för "Nyckel saknas"
+    missing_key_timer: f32,   // Återstående tid för "Nyckel saknas"/"Svärd saknas"
 
     // Sparad bana per rum: portalresor behåller blocken, bolltapp nollställer
     saved_blocks: [ROOM_COUNT][dynamic]Block,
     room_saved:   [ROOM_COUNT]bool,
+}
+
+// Monstret är grönt tills första träffen, därefter rött
+monster_colors :: proc(g: ^Game) -> (rl.Color, rl.Color) {
+    if g.monster_hits > 0 {
+        return MONSTER_BODY_RED, MONSTER_BORDER_RED
+    }
+    return MONSTER_BODY_GREEN, MONSTER_BORDER_GREEN
+}
+
+// Monsterets kollisionsyta, flyttas av sinusvågen i update_game
+monster_rect :: proc(g: ^Game) -> rl.Rectangle {
+    return rl.Rectangle{
+        x      = g.monster_x - MONSTER_SIZE.x / 2.0,
+        y      = MONSTER_Y,
+        width  = MONSTER_SIZE.x,
+        height = MONSTER_SIZE.y,
+    }
 }

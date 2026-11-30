@@ -80,7 +80,7 @@ spawn_grid_portals :: proc(g: ^Game, base: int) {
             add_portal(g, .LEFT, base+7)
             add_portal(g, .RIGHT, base+9)
         case 9:
-            // Väg tillbaka mot nyckelrummet (7/15)
+            // Väg tillbaka mot nyckelrummet i level 1 (rum 7)
             add_portal(g, .LEFT, base+8)
     }
 }
