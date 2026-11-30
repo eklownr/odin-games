@@ -95,20 +95,30 @@ draw_portal :: proc(portal: Portal) {
 }
 
 
-// -- Nyckeln i rum 7/15: gul nyckel med hål, skaft och tänder --
+// -- Nyckeln i rum 7: stor gul nyckel med hål, skaft och tänder --
 draw_key :: proc(g: ^Game) {
     if !is_key_room(g.current_room) || g.has_key { return }
 
     x := KEY_RECT.x
     y := KEY_RECT.y
-    rl.DrawRectangleRec(rl.Rectangle{x + 32.0, y + 12.0, 5.0, 9.0}, KEY_COLOR)
-    rl.DrawRectangleRec(rl.Rectangle{x + 40.0, y + 12.0, 5.0, 9.0}, KEY_COLOR)
-    rl.DrawRectangleRec(rl.Rectangle{x + 14.0, y + 6.0, 34.0, 8.0}, KEY_COLOR)
-    rl.DrawCircleV(rl.Vector2{x + 10.0, y + 10.0}, 10.0, KEY_COLOR)
-    rl.DrawCircleV(rl.Vector2{x + 10.0, y + 10.0}, 4.0, room_bg(g.current_room))
+
+    // Rund ring med hål
+    rl.DrawCircleV(rl.Vector2{x + 30.0, y + 30.0}, 24.0, KEY_EDGE)
+    rl.DrawCircleV(rl.Vector2{x + 30.0, y + 30.0}, 21.0, KEY_COLOR)
+
+    // Skaft med två tänder
+    rl.DrawRectangleRec(rl.Rectangle{x + 50.0, y + 23.0, 115.0, 14.0}, KEY_EDGE)
+    rl.DrawRectangleRec(rl.Rectangle{x + 52.0, y + 25.0, 111.0, 10.0}, KEY_COLOR)
+    rl.DrawRectangleRec(rl.Rectangle{x + 120.0, y + 37.0, 11.0, 18.0}, KEY_EDGE)
+    rl.DrawRectangleRec(rl.Rectangle{x + 122.0, y + 37.0, 7.0, 16.0}, KEY_COLOR)
+    rl.DrawRectangleRec(rl.Rectangle{x + 145.0, y + 37.0, 11.0, 18.0}, KEY_EDGE)
+    rl.DrawRectangleRec(rl.Rectangle{x + 147.0, y + 37.0, 7.0, 16.0}, KEY_COLOR)
+
+    // Hålet ritas sist så det förblir öppet
+    rl.DrawCircleV(rl.Vector2{x + 30.0, y + 30.0}, 10.0, room_bg(g.current_room))
 }
 
-// -- Kistan i rum 9/18: brun kista med stort nyckelhål --
+// -- Kistan i rum 9: brun kista med stort nyckelhål --
 draw_box :: proc(g: ^Game) {
     if !is_chest_room(g.current_room) { return }
 

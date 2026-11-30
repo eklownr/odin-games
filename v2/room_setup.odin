@@ -28,6 +28,21 @@ add_l2_block :: proc(g: ^Game, room: int, row, col: int, color: rl.Color) {
     })
 }
 
+// Sju block på nedersta raden – samma positioner i rum 7, 16 och 18,
+// men färgerna kan skilja sig åt.
+add_bottom_row :: proc(g: ^Game, room: int, a, b: rl.Color) {
+    for col in 0..<7 {
+        c := a
+        if col % 2 == 1 { c = b }
+        append(&g.rooms[room-1], Block{
+            pos    = {50.0 + f32(col) * 102.0, 200.0},
+            size   = BLOCK_SIZE,
+            active = true,
+            color  = c,
+        })
+    }
+}
+
 build_room_templates :: proc(g: ^Game) {
     ////////////////////////////////////////
     // Level 1: rum 1-9 (oförändrat)
@@ -125,24 +140,9 @@ build_room_templates :: proc(g: ^Game) {
         }
     }
 
-    // Rum 7: nio block i en diamant (ruter) runt nyckeln
+    // Rum 7: samma bottenrad som rum 16, men egna färger (guld/lime)
     resize(&g.rooms[6], 0)
-    diamond_positions := [9]rl.Vector2{
-        {355.0, 60.0},
-        {245.0, 110.0}, {465.0, 110.0},
-        {135.0, 160.0}, {355.0, 160.0}, {575.0, 160.0},
-        {135.0, 270.0}, {355.0, 270.0}, {575.0, 270.0},
-    }
-    for i in 0..<len(diamond_positions) {
-        block_color := rl.GOLD
-        if i % 2 == 1 { block_color = rl.VIOLET }
-        append(&g.rooms[6], Block{
-            pos    = diamond_positions[i],
-            size   = BLOCK_SIZE,
-            active = true,
-            color  = block_color,
-        })
-    }
+    add_bottom_row(g, 7, rl.GOLD, rl.LIME)
 
     // Rum 9: kistan omges av en öppen blockram (glapp nedåt mot bollen)
     resize(&g.rooms[8], 0)
@@ -225,11 +225,7 @@ build_room_templates :: proc(g: ^Game) {
     }
 
     // Rum 16: bara nedersta raden – svärdet står fritt och centrerat
-    for col in 0..<7 {
-        c := rl.GOLD
-        if col % 2 == 1 { c = rl.VIOLET }
-        add_l2_block(g, 16, 3, col, c)
-    }
+    add_bottom_row(g, 16, rl.GOLD, rl.VIOLET)
 
     // Rum 17: tätare färgsekvens
     for row in 0..<4 {
@@ -247,9 +243,5 @@ build_room_templates :: proc(g: ^Game) {
     }
 
     // Rum 18: bara nedersta raden – monstret flyger högst upp
-    for col in 0..<7 {
-        c := rl.GOLD
-        if col % 2 == 1 { c = rl.VIOLET }
-        add_l2_block(g, 18, 3, col, c)
-    }
+    add_bottom_row(g, 18, rl.GOLD, rl.VIOLET)
 }

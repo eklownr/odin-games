@@ -83,15 +83,18 @@ BLIP_COOLDOWN   :: 0.05        // Minsta tid (s) mellan block-ljud
 
 // --- Nyckel & kista (rum 7 respektive rum 9) ---
 MISSING_KEY_TIME :: 1.5        // Sekunder som "Nyckel saknas" visas
-KEY_RECT  :: rl.Rectangle{375.0, 220.0, 50.0, 20.0}
+// Nyckel och svärd delar plats: 2x2 block, stillastående på översta raden
+PICKUP_RECT :: rl.Rectangle{310.0, 50.0, 180.0, 60.0}
+KEY_RECT  :: PICKUP_RECT
 BOX_RECT  :: rl.Rectangle{350.0, 120.0, 100.0, 90.0}
 KEY_COLOR      := rl.Color{255, 203, 50, 255}
+KEY_EDGE       := rl.Color{150, 105, 20, 255}
 BOX_COLOR      := rl.Color{150, 90, 45, 255}
 BOX_BORDER     := rl.Color{90, 50, 25, 255}
 
 // --- Svärd och monster i level 2 ---
 MISSING_SWORD_TIME :: 1.5        // Sekunder som "Svärd saknas" visas
-SWORD_RECT  :: rl.Rectangle{310.0, 100.0, 180.0, 60.0} // 2x2 block, still och centrerad i x
+SWORD_RECT  :: PICKUP_RECT // 2x2 block, still och centrerad i x
 SWORD_COLOR := rl.Color{225, 235, 250, 255}
 SWORD_EDGE  := rl.Color{60, 70, 95, 255}
 
