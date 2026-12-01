@@ -50,6 +50,7 @@ step_ball :: proc(g: ^Game, dt: f32) -> bool {
         if rl.CheckCollisionCircleRec(g.ball_pos, BALL_RADIUS, KEY_RECT) {
             g.has_key = true
             g.score += 5
+            spawn_particles_rect(g, KEY_RECT, KEY_COLOR)
             rl.PlaySound(g.blip_high2)
         }
     }
@@ -59,6 +60,7 @@ step_ball :: proc(g: ^Game, dt: f32) -> bool {
         if rl.CheckCollisionCircleRec(g.ball_pos, BALL_RADIUS, SWORD_RECT) {
             g.has_sword = true
             g.score += 5
+            spawn_particles_rect(g, SWORD_RECT, SWORD_COLOR)
             rl.PlaySound(g.blip_high2)
         }
     }
@@ -110,7 +112,11 @@ step_ball :: proc(g: ^Game, dt: f32) -> bool {
                     g.ball_speed_y = math.abs(g.ball_speed_y)
                 }
 
-                if m.hits >= 2 { m.defeated = true }
+                if m.hits >= 2 {
+                    m.defeated = true
+                    body, _ := monster_colors_for_hits(m.hits - 1)
+                    spawn_particles_rect(g, r, body)
+                }
                 return false
             }
         }
@@ -126,6 +132,8 @@ step_ball :: proc(g: ^Game, dt: f32) -> bool {
                 if g.monster_hits >= 2 {
                     // Andra träffen: monstret försvinner och spelet är vunnet
                     g.monster_defeated = true
+                    body, _ := monster_colors(g)
+                    spawn_particles_rect(g, monster_rect(g), body)
                     g.won = true
                     g.ball_speed_x = 0
                     g.ball_speed_y = 0
@@ -245,6 +253,7 @@ step_ball :: proc(g: ^Game, dt: f32) -> bool {
         g.score += 1 // öka scor med ett vid kollision
         random_blip(g) // random blip-ljud
         g.target_speed += 10 // öka total hastighet på bollen varje träff av block
+        spawn_particles_rect(g, hit_rect, g.blocks[hit_index].color)
 
         // Minsta "överlappet" avgör vilken sida bollen kom ifrån.
         // Flytta ut den på den sidan och vänd bara rätt hastighetskomponent.
@@ -298,6 +307,8 @@ update_game :: proc(g: ^Game, dt: f32) {
     // Klampa långa frames så bollen inte flyttas för långt i ett svep
     frame_dt := dt
     if frame_dt > MAX_FRAME_DT { frame_dt = MAX_FRAME_DT }
+
+    update_particles(g, frame_dt)
 
     if g.missing_key_timer > 0 {
         g.missing_key_timer -= frame_dt

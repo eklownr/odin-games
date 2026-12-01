@@ -17,6 +17,21 @@ BALL_MAX_STEP  :: 8.0        // Max antal pixlar bollen flyttas per fysiksteg
 BALL_MAX_STEPS :: 16         // Övre gräns på antal steg per frame
 MAX_FRAME_DT   :: 1.0 / 30.0 // Klampa långa frames (t.ex. efter alt-tab)
 
+// --- Partiklar vid förstörda block/item ---
+PARTICLE_MIN_COUNT :: 8
+PARTICLE_MAX_COUNT :: 14
+PARTICLE_MIN_SIZE  :: 3.0
+PARTICLE_MAX_SIZE  :: 6.0
+PARTICLE_MIN_LIFE  :: 0.25
+PARTICLE_MAX_LIFE  :: 0.55
+PARTICLE_MIN_SPEED :: 60.0
+PARTICLE_MAX_SPEED :: 230.0
+PARTICLE_GRAVITY   :: 320.0
+PARTICLE_DRAG      :: 3.0
+
+PARTICLE_COLOR_WHITE := rl.Color{255, 255, 255, 255}
+PARTICLE_COLOR_GOLD  := rl.Color{255, 245, 170, 255}
+
 ROOM_COUNT :: 18                 // Antal rum (1-18, två level om 9 rum)
 ROOMS_PER_LEVEL :: 9
 LEVEL_COUNT :: 2
@@ -209,6 +224,15 @@ Block :: struct {
     color: rl.Color,
 }
 
+Particle :: struct {
+    pos:      rl.Vector2,
+    vel:      rl.Vector2,
+    size:     f32,
+    life:     f32,
+    max_life: f32,
+    color:    rl.Color,
+}
+
 Portal :: struct {
     rect:         rl.Rectangle,
     target_room:  int,
@@ -268,6 +292,8 @@ Game :: struct {
     // Sparad bana per rum: portalresor behåller blocken, bolltapp nollställer
     saved_blocks: [ROOM_COUNT][dynamic]Block,
     room_saved:   [ROOM_COUNT]bool,
+
+    particles: [dynamic]Particle,
 }
 
 // Monstren är gröna tills första träffen, därefter röda

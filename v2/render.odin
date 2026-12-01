@@ -341,6 +341,15 @@ draw_game :: proc(g: ^Game) {
         }
     }
 
+    // Partiklar: små fyrkanter som flyger iväg och fadear ut
+    for p in g.particles {
+        a := p.life / p.max_life
+        if a < 0 { a = 0 }
+        c := p.color
+        c.a = u8(f32(255) * a)
+        rl.DrawRectangleRec(rl.Rectangle{p.pos.x - p.size/2.0, p.pos.y - p.size/2.0, p.size, p.size}, c)
+    }
+
     rl.EndMode2D()
 
     // HUD ritas utanför kameran så den inte zoomas

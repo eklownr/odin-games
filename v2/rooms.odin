@@ -121,6 +121,7 @@ set_new_room :: proc(g: ^Game, rm: int) {
 
     // reset game blocks, Töm den nuvarande listan först
     resize(&g.blocks, 0)
+    clear_particles(g)
     g.target_speed = base_speed_for_room(room) // reset bollfart till levelns basfart
     g.current_room = room
 

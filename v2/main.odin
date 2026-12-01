@@ -61,6 +61,7 @@ main :: proc() {
     defer rl.UnloadSound(game.blip_high)
     defer rl.UnloadSound(game.blip_high2)
     defer unload_blip_pool(&game) // Måste städas innan original-ljudet
+    defer delete(game.particles)
 
     // Sätt pitchen EN gång vid start:
     rl.SetSoundPitch(game.blip_low, 0.8)
