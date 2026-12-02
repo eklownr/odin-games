@@ -206,6 +206,10 @@ BG_COLORS := [ROOM_COUNT]rl.Color{
     BG_ROOM_16, BG_ROOM_17, BG_ROOM_18,
 }
 
+// Tunn svart ram runt spelplanen i alla rum
+ROOM_BORDER_COLOR     :: rl.BLACK
+ROOM_BORDER_THICKNESS :: 10.0
+
 
 // --- Datatyper ---
 Game_State :: enum {

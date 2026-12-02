@@ -250,6 +250,20 @@ draw_room_number :: proc(room: int) {
 }
 
 
+// Tunn ram runt hela rummet. Ritas efter bakgrunden men före portalerna,
+// så att portaler som möter väggen täcker ramen (ingen ram runt portalen).
+draw_room_border :: proc() {
+    w := f32(SCREEN_WIDTH)
+    h := f32(SCREEN_HEIGHT)
+    t: f32 = ROOM_BORDER_THICKNESS
+
+    rl.DrawRectangleRec(rl.Rectangle{0, 0, w, t}, ROOM_BORDER_COLOR)                 // topp
+    rl.DrawRectangleRec(rl.Rectangle{0, h - t, w, t}, ROOM_BORDER_COLOR)             // botten
+    rl.DrawRectangleRec(rl.Rectangle{0, t, t, h - 2.0*t}, ROOM_BORDER_COLOR)         // vänster
+    rl.DrawRectangleRec(rl.Rectangle{w - t, t, t, h - 2.0*t}, ROOM_BORDER_COLOR)     // höger
+}
+
+
 /////////////////////////////////////////////
 // -- Ritlogik (Grafik) --
 draw_game :: proc(g: ^Game) {
@@ -270,6 +284,7 @@ draw_game :: proc(g: ^Game) {
             // Oförändrat
     }
     rl.ClearBackground(bg)
+    draw_room_border()
 
     // Stort rumsnummer på bakgrunden: nuvarande rum, mål-rum när röret börjar
     number := g.current_room
