@@ -208,7 +208,7 @@ BG_COLORS := [ROOM_COUNT]rl.Color{
 
 // Tunn svart ram runt spelplanen i alla rum
 ROOM_BORDER_COLOR     :: rl.BLACK
-ROOM_BORDER_THICKNESS :: 10.0
+ROOM_BORDER_THICKNESS :: 6.0
 
 
 // --- Datatyper ---
