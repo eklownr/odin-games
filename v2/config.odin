@@ -32,6 +32,17 @@ PARTICLE_DRAG      :: 3.0
 PARTICLE_COLOR_WHITE := rl.Color{255, 255, 255, 255}
 PARTICLE_COLOR_GOLD  := rl.Color{255, 245, 170, 255}
 
+// --- Segereffekt i rum 18: partiklar spelar i 5 s innan menyn visas ---
+VICTORY_MENU_DELAY       :: 5.0  // Sekunder innan segermenyn öppnas
+VICTORY_PARTICLE_LIFE    :: 5.0  // Varje segerpartikel lever hela väntetiden
+VICTORY_PARTICLE_GRAVITY :: 55.0 // Låg gravitation så partiklarna svävar kvar
+VICTORY_BURST_COUNT      :: 100  // Partiklar i den stora första explosionen
+VICTORY_BURST_MIN_COUNT  :: 10   // Partiklar i varje mindre burst
+VICTORY_BURST_MAX_COUNT  :: 18
+VICTORY_BURST_INTERVAL   :: 0.30 // Sekunder mellan de mindre burstarna
+VICTORY_BURST_SPREAD_X   :: 150.0 // Hur långt runt monstret partiklarna sprids
+VICTORY_BURST_SPREAD_Y   :: 30.0
+
 ROOM_COUNT :: 18                 // Antal rum (1-18, två level om 9 rum)
 ROOMS_PER_LEVEL :: 9
 LEVEL_COUNT :: 2
@@ -235,6 +246,7 @@ Particle :: struct {
     life:     f32,
     max_life: f32,
     color:    rl.Color,
+    gravity:  f32, // Partikelns egen gravitation (segerpartiklar svävar)
 }
 
 Portal :: struct {
@@ -282,16 +294,18 @@ Game :: struct {
     menu_index:       int,
 
     // Nyckel/kista, svärd/monster och seger
-    has_key:          bool,   // Nyckeln hämtad i rum 7 (tappas vid bolltapp)
-    box_unlocked:     bool,   // Kistan i rum 9 öppnad (level 1)
-    has_sword:        bool,   // Svärdet hämtat i rum 16 (tappas vid bolltapp)
-    monster_defeated: bool,   // Monstret i rum 18 besegrat (level 2)
-    monster_hits:     int,    // Antal träffar på monstret (0-2)
-    monster_phase:    f32,    // Fas i monstrets sinusrörelse
-    monster_x:        f32,    // Monstrets mitt-x just nu
-    small_monsters:   [4]Small_Monster, // Rum 2:s fyra små monster
-    won:              bool,   // Spelet fryst efter segern
-    missing_key_timer: f32,   // Återstående tid för "Nyckel saknas"/"Svärd saknas"
+    has_key:             bool, // Nyckeln hämtad i rum 7 (tappas vid bolltapp)
+    box_unlocked:        bool, // Kistan i rum 9 öppnad (level 1)
+    has_sword:           bool, // Svärdet hämtat i rum 16 (tappas vid bolltapp)
+    monster_defeated:    bool, // Monstret i rum 18 besegrat (level 2)
+    monster_hits:        int,  // Antal träffar på monstret (0-3)
+    monster_phase:       f32,  // Fas i monstrets sinusrörelse
+    monster_x:           f32,  // Monstrets mitt-x just nu
+    small_monsters:      [4]Small_Monster, // Rum 2:s fyra små monster
+    won:                 bool, // Spelet fryst efter segern
+    victory_timer:       f32,  // Återstående tid för segereffekten innan menyn
+    victory_burst_timer: f32,  // Nedräkning till nästa mindre partikelburst
+    missing_key_timer:   f32,  // Återstående tid för "Nyckel saknas"/"Svärd saknas"
 
     // Sparad bana per rum: portalresor behåller blocken, bolltapp nollställer
     saved_blocks: [ROOM_COUNT][dynamic]Block,

@@ -122,26 +122,28 @@ step_ball :: proc(g: ^Game, dt: f32) -> bool {
         }
     }
 
-    // -- Monstret i rum 18 (level 2): två träffar med svärdet --
+    // -- Monstret i rum 18 (level 2): tre träffar med svärdet --
     if is_monster_room(g.current_room) && !g.monster_defeated {
         if rl.CheckCollisionCircleRec(g.ball_pos, BALL_RADIUS, monster_rect(g)) {
             if g.has_sword {
                 g.monster_hits += 1
                 rl.PlaySound(g.blip_high2)
 
-                if g.monster_hits >= 2 {
-                    // Andra träffen: monstret försvinner och spelet är vunnet
+                if g.monster_hits >= 3 {
+                    // Tredje träffen: monstret försvinner och segereffekten startar.
+                    // Menyn öppnas först när partiklarna har spelat klart.
                     g.monster_defeated = true
                     body, _ := monster_colors(g)
-                    spawn_particles_rect(g, monster_rect(g), body)
+                    spawn_victory_particles(g, monster_rect(g), body, VICTORY_BURST_COUNT)
                     g.won = true
                     g.ball_speed_x = 0
                     g.ball_speed_y = 0
-                    open_menu(g)
+                    g.victory_timer = VICTORY_MENU_DELAY
+                    g.victory_burst_timer = VICTORY_BURST_INTERVAL
                     return false
                 }
 
-                // Första träffen: monstret fördubblar sin fart. Studsa tillbaka
+                // Träff ett och två: monstret ökar sin fart. Studsa tillbaka
                 // åt det håll bollen kom ifrån.
                 if g.ball_speed_y > 0 {
                     g.ball_pos.y = MONSTER_Y - BALL_RADIUS - 1.0
@@ -301,12 +303,33 @@ update_game :: proc(g: ^Game, dt: f32) {
     update_transition(g, dt)
     if g.state != .PLAY { return }
 
-    // Efter segern fryses allt (Q fungerar fortfarande i main-loopen)
-    if g.won { return }
-
     // Klampa långa frames så bollen inte flyttas för långt i ett svep
     frame_dt := dt
     if frame_dt > MAX_FRAME_DT { frame_dt = MAX_FRAME_DT }
+
+    // Efter segern: låt partiklarna spela klart innan menyn öppnas.
+    if g.won {
+        if g.victory_timer > 0 {
+            update_particles(g, frame_dt)
+
+            g.victory_timer -= frame_dt
+            if g.victory_timer <= 0 {
+                g.victory_timer = 0
+                open_menu(g)
+                return
+            }
+
+            // Fyll på med mindre burstar under hela väntetiden.
+            g.victory_burst_timer -= frame_dt
+            if g.victory_burst_timer <= 0 {
+                body, _ := monster_colors(g)
+                count := int(rl.GetRandomValue(i32(VICTORY_BURST_MIN_COUNT), i32(VICTORY_BURST_MAX_COUNT)))
+                spawn_victory_particles(g, monster_rect(g), body, count)
+                g.victory_burst_timer = VICTORY_BURST_INTERVAL
+            }
+        }
+        return
+    }
 
     update_particles(g, frame_dt)
 
