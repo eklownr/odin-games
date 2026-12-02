@@ -3,6 +3,20 @@ package main
 import rl "vendor:raylib"
 
 
+// Ljudfilen bäddas in i binären vid kompilering, så att spelet fungerar
+// även när bara själva binären distribueras (t.ex. via GitHub Actions).
+BLIP_WAV := #load("blip.wav")
+
+load_blip :: proc(pitch: f32) -> rl.Sound {
+    wave := rl.LoadWaveFromMemory(".wav", raw_data(BLIP_WAV), i32(len(BLIP_WAV)))
+    defer rl.UnloadWave(wave) // LoadSoundFromWave kopierar datan till sin egen buffer
+
+    sound := rl.LoadSoundFromWave(wave)
+    rl.SetSoundPitch(sound, pitch)
+    return sound
+}
+
+
 // -- Skapa en pool av ljud-alias (delar PCM, men egen buffer) --
 init_blip_pool :: proc(g: ^Game) {
     pitches := [BLIP_POOL_COUNT]f32{0.9, 1.2, 1.5, 1.9, 2.4}

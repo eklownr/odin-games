@@ -22,10 +22,10 @@ main :: proc() {
         paddle_x     = f32(SCREEN_WIDTH)/2.0 - PADDLE_WIDTH/2.0,
         paddle_y     = f32(SCREEN_HEIGHT) - 40.0,
         paddle_speed = 500.0,
-        blip_low    = rl.LoadSound("blip.wav"),
-        blip_mid    = rl.LoadSound("blip.wav"),
-        blip_high   = rl.LoadSound("blip.wav"),
-        blip_high2  = rl.LoadSound("blip.wav"),
+        blip_low    = load_blip(0.8),
+        blip_mid    = load_blip(1.0),
+        blip_high   = load_blip(1.5),
+        blip_high2  = load_blip(2.0),
         current_room = 2, // Start i mitten av bottenraden
 
         state            = .PLAY,
@@ -64,12 +64,6 @@ main :: proc() {
     defer rl.UnloadSound(game.blip_high2)
     defer unload_blip_pool(&game) // Måste städas innan original-ljudet
     defer delete(game.particles)
-
-    // Sätt pitchen EN gång vid start:
-    rl.SetSoundPitch(game.blip_low, 0.8)
-    rl.SetSoundPitch(game.blip_mid, 1.0)
-    rl.SetSoundPitch(game.blip_high, 1.5)
-    rl.SetSoundPitch(game.blip_high2, 2.0)
 
     init_blip_pool(&game)
 
