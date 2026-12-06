@@ -9,7 +9,7 @@ BLIP_WAV      := #load("resources/blip.wav")
 HOUSE_OGG     := #load("resources/house.ogg")
 SUNSHINE_OGG  := #load("resources/sunshine.ogg")
 
-BG_MUSIC_VOLUME :: 0.85 // Bakgrundsmusiken ska inte dränka blockljuden
+BG_MUSIC_VOLUME :: 0.75 // Bakgrundsmusiken ska inte dränka blockljuden
 
 Music_Track :: enum { HOUSE, SUNSHINE }
 
