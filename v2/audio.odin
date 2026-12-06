@@ -3,9 +3,21 @@ package main
 import rl "vendor:raylib"
 
 
-// Ljudfilen bäddas in i binären vid kompilering, så att spelet fungerar
+// Ljudfilerna bäddas in i binären vid kompilering, så att spelet fungerar
 // även när bara själva binären distribueras (t.ex. via GitHub Actions).
 BLIP_WAV := #load("blip.wav")
+BG_MUSIC_OGG := #load("1432.ogg")
+
+BG_MUSIC_VOLUME :: 0.35 // Bakgrundsmusiken ska inte dränka blockljuden
+
+
+// -- Bakgrundsmusik (loopas medan spelet körs) --
+load_background_music :: proc() -> rl.Music {
+    music := rl.LoadMusicStreamFromMemory(".ogg", raw_data(BG_MUSIC_OGG), i32(len(BG_MUSIC_OGG)))
+    music.looping = true
+    rl.SetMusicVolume(music, BG_MUSIC_VOLUME)
+    return music
+}
 
 load_blip :: proc(pitch: f32) -> rl.Sound {
     wave := rl.LoadWaveFromMemory(".wav", raw_data(BLIP_WAV), i32(len(BLIP_WAV)))

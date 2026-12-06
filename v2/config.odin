@@ -272,6 +272,7 @@ Game :: struct {
     blip_high2:     rl.Sound,
     blip_pool:      [BLIP_POOL_COUNT]rl.Sound, // Aliaser för block-ljud
     last_blip_time: f64,                       // För att undvika ljud-stapling
+    bg_music:       rl.Music,                   // Loopande bakgrundsmusik
     blocks:         [dynamic]Block,              // Lista med block (aktivt rum)
     portals:        [dynamic]Portal,             // Portaler i tak/vägg (enda sättet att byta rum)
     rooms:          [ROOM_COUNT][dynamic]Block, // Mallar för rum 1-18

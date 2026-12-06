@@ -26,6 +26,7 @@ main :: proc() {
         blip_mid    = load_blip(1.0),
         blip_high   = load_blip(1.5),
         blip_high2  = load_blip(2.0),
+        bg_music    = load_background_music(),
         current_room = 2, // Start i mitten av bottenraden
 
         state            = .PLAY,
@@ -63,9 +64,13 @@ main :: proc() {
     defer rl.UnloadSound(game.blip_high)
     defer rl.UnloadSound(game.blip_high2)
     defer unload_blip_pool(&game) // Måste städas innan original-ljudet
+    defer rl.UnloadMusicStream(game.bg_music)
     defer delete(game.particles)
 
     init_blip_pool(&game)
+
+    // Starta bakgrundsmusiken; music.looping gör att den loopar automatiskt
+    rl.PlayMusicStream(game.bg_music)
 
     init_rooms(&game)
 
@@ -75,6 +80,8 @@ main :: proc() {
 
     for !rl.WindowShouldClose() && !should_close {
         dt := rl.GetFrameTime()
+
+        rl.UpdateMusicStream(game.bg_music) // Fyll på musikbufferten varje frame
 
         if rl.IsKeyPressed(.P) { toggle_menu(&game) } // P pausar / återupptar
 
