@@ -118,12 +118,18 @@ set_new_room :: proc(g: ^Game, rm: int) {
     room := rm
     if room < 1 || room > ROOM_COUNT { room = 1 }
     idx := room - 1
+    previous_room := g.current_room
 
     // reset game blocks, Töm den nuvarande listan först
     resize(&g.blocks, 0)
     clear_particles(g)
     g.target_speed = base_speed_for_room(room) // reset bollfart till levelns basfart
     g.current_room = room
+
+    // Byt låt varje gång vi går till ett annat rum (inte vid bolltapp i samma rum)
+    if room != previous_room {
+        switch_background_music(g)
+    }
 
     if g.room_saved[idx] {
         // Återvänd via portal: banan ska se exakt likadan ut som när vi lämnade

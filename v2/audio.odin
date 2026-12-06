@@ -5,18 +5,40 @@ import rl "vendor:raylib"
 
 // Ljudfilerna bäddas in i binären vid kompilering, så att spelet fungerar
 // även när bara själva binären distribueras (t.ex. via GitHub Actions).
-BLIP_WAV := #load("blip.wav")
-BG_MUSIC_OGG := #load("1432.ogg")
+BLIP_WAV      := #load("resources/blip.wav")
+HOUSE_OGG     := #load("resources/house.ogg")
+SUNSHINE_OGG  := #load("resources/sunshine.ogg")
 
-BG_MUSIC_VOLUME :: 0.35 // Bakgrundsmusiken ska inte dränka blockljuden
+BG_MUSIC_VOLUME :: 0.85 // Bakgrundsmusiken ska inte dränka blockljuden
+
+Music_Track :: enum { HOUSE, SUNSHINE }
 
 
 // -- Bakgrundsmusik (loopas medan spelet körs) --
-load_background_music :: proc() -> rl.Music {
-    music := rl.LoadMusicStreamFromMemory(".ogg", raw_data(BG_MUSIC_OGG), i32(len(BG_MUSIC_OGG)))
+load_background_music :: proc(data: rawptr, size: int) -> rl.Music {
+    music := rl.LoadMusicStreamFromMemory(".ogg", data, i32(size))
     music.looping = true
     rl.SetMusicVolume(music, BG_MUSIC_VOLUME)
     return music
+}
+
+music_for_track :: proc(g: ^Game, track: Music_Track) -> rl.Music {
+    if track == .SUNSHINE { return g.bg_music_sunshine }
+    return g.bg_music_house
+}
+
+current_background_music :: proc(g: ^Game) -> rl.Music {
+    return music_for_track(g, g.bg_track)
+}
+
+switch_background_music :: proc(g: ^Game) {
+    rl.StopMusicStream(current_background_music(g))
+    if g.bg_track == .HOUSE {
+        g.bg_track = .SUNSHINE
+    } else {
+        g.bg_track = .HOUSE
+    }
+    rl.PlayMusicStream(current_background_music(g))
 }
 
 load_blip :: proc(pitch: f32) -> rl.Sound {
