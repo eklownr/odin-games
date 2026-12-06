@@ -48,6 +48,7 @@ main :: proc() {
         },
         menu_open           = false,
         menu_index          = 0,
+        start_hint_timer    = START_HINT_TIME,
         has_key             = false,
         box_unlocked        = false,
         has_sword           = false,
@@ -86,16 +87,31 @@ main :: proc() {
 
         rl.UpdateMusicStream(current_background_music(&game)) // Fyll på musikbufferten varje frame
 
-        if rl.IsKeyPressed(.P) { toggle_menu(&game) } // P pausar / återupptar
+        if game.start_hint_timer > 0 {
+            game.start_hint_timer -= dt
+            if game.start_hint_timer < 0 { game.start_hint_timer = 0 }
+        }
+
+        // Space pausar när menyn är stängd. I menyn behåller Space sin
+        // funktion att välja alternativ, så Enter/Space fungerar som förut.
+        pause_pressed := rl.IsKeyPressed(.P)
+        skip_menu_input := false
+        if !game.menu_open && rl.IsKeyPressed(.SPACE) {
+            pause_pressed = true
+            skip_menu_input = true // Öppna bara menyn, välj inte ett val direkt
+        }
+        if pause_pressed { toggle_menu(&game) } // P eller Space pausar / återupptar
 
         if game.menu_open {
             // Menyn fryser spelet; valen hanteras i menu.odin
-            switch update_menu(&game) {
-                case .END_GAME:   should_close = true
-                case .NEXT_ROOM: menu_next_room(&game)
-                case .NEXT_LEVEL: menu_next_level(&game)
-                case .PLAY_AGAIN: menu_play_again(&game)
-                case .CONTINUE, .NONE: // inget mer att göra
+            if !skip_menu_input {
+                switch update_menu(&game) {
+                    case .END_GAME:   should_close = true
+                    case .NEXT_ROOM: menu_next_room(&game)
+                    case .NEXT_LEVEL: menu_next_level(&game)
+                    case .PLAY_AGAIN: menu_play_again(&game)
+                    case .CONTINUE, .NONE: // inget mer att göra
+                }
             }
         } else {
             update_game(&game, dt) // Uppdatera logik

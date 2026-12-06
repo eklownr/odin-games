@@ -373,6 +373,14 @@ draw_game :: proc(g: ^Game) {
     if g.state != .PLAY { hud_color = rl.WHITE }
     rl.DrawText(score_text, 10, 10, 24, hud_color)
 
+    // Starttips: visas en kort stund när spelet börjar
+    if g.start_hint_timer > 0 {
+        hint: cstring = "SPACE / P = PAUSE"
+        hint_size: i32 = 20
+        w := rl.MeasureText(hint, hint_size)
+        rl.DrawText(hint, i32(SCREEN_WIDTH)/2 - w/2, 12, hint_size, rl.DARKGRAY)
+    }
+
     // Påminnelse om nyckeln eller svärdet (utanför kameran)
     if g.missing_key_timer > 0 {
         msg: cstring = "Nyckel saknas"

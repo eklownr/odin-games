@@ -17,6 +17,9 @@ BALL_MAX_STEP  :: 8.0        // Max antal pixlar bollen flyttas per fysiksteg
 BALL_MAX_STEPS :: 16         // Övre gräns på antal steg per frame
 MAX_FRAME_DT   :: 1.0 / 30.0 // Klampa långa frames (t.ex. efter alt-tab)
 
+// --- Starttips ---
+START_HINT_TIME :: 5.0 // Sekunder som "SPACE / P = PAUSE" visas vid start
+
 // --- Partiklar vid förstörda block/item ---
 PARTICLE_MIN_COUNT :: 8
 PARTICLE_MAX_COUNT :: 14
@@ -292,9 +295,10 @@ Game :: struct {
     tube_flash:       f32,
     camera:           rl.Camera2D,
 
-    // Meny (P pausar)
+    // Meny (P eller Space pausar)
     menu_open:        bool,
     menu_index:       int,
+    start_hint_timer: f32, // Återstående tid för starttipset
 
     // Nyckel/kista, svärd/monster och seger
     has_key:             bool, // Nyckeln hämtad i rum 7 (tappas vid bolltapp)
