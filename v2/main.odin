@@ -28,7 +28,8 @@ main :: proc() {
         blip_high2  = load_blip(2.0),
         bg_music_house    = load_background_music(raw_data(HOUSE_OGG), len(HOUSE_OGG)),
         bg_music_sunshine = load_background_music(raw_data(SUNSHINE_OGG), len(SUNSHINE_OGG)),
-        bg_track          = .HOUSE,
+        bg_music_tango    = load_background_music(raw_data(TANGO_OGG), len(TANGO_OGG)),
+        bg_track          = music_track_for_room(2),
         current_room = 2, // Start i mitten av bottenraden
 
         state            = .PLAY,
@@ -69,6 +70,7 @@ main :: proc() {
     defer unload_blip_pool(&game) // Måste städas innan original-ljudet
     defer rl.UnloadMusicStream(game.bg_music_house)
     defer rl.UnloadMusicStream(game.bg_music_sunshine)
+    defer rl.UnloadMusicStream(game.bg_music_tango)
     defer delete(game.particles)
 
     init_blip_pool(&game)

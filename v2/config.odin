@@ -277,6 +277,7 @@ Game :: struct {
     last_blip_time: f64,                       // För att undvika ljud-stapling
     bg_music_house:    rl.Music,    // Loopande bakgrundsmusik (house.ogg)
     bg_music_sunshine: rl.Music,    // Loopande bakgrundsmusik (sunshine.ogg)
+    bg_music_tango:    rl.Music,    // Loopande bakgrundsmusik (tango.ogg)
     bg_track:          Music_Track, // Låten som spelas just nu
     blocks:         [dynamic]Block,              // Lista med block (aktivt rum)
     portals:        [dynamic]Portal,             // Portaler i tak/vägg (enda sättet att byta rum)

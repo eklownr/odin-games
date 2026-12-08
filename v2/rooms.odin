@@ -126,9 +126,9 @@ set_new_room :: proc(g: ^Game, rm: int) {
     g.target_speed = base_speed_for_room(room) // reset bollfart till levelns basfart
     g.current_room = room
 
-    // Byt låt varje gång vi går till ett annat rum (inte vid bolltapp i samma rum)
+    // Välj bakgrundsmusik baserat på rumsnummer (ingen omstart om samma låt)
     if room != previous_room {
-        switch_background_music(g)
+        sync_background_music_for_room(g, g.current_room)
     }
 
     if g.room_saved[idx] {
