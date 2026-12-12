@@ -368,10 +368,19 @@ draw_game :: proc(g: ^Game) {
     rl.EndMode2D()
 
     // HUD ritas utanför kameran så den inte zoomas
-    score_text := fmt.ctprintf("Score: %d", g.score)
     hud_color := rl.DARKGRAY
     if g.state != .PLAY { hud_color = rl.WHITE }
-    rl.DrawText(score_text, 10, 10, 24, hud_color)
+
+    // Liv: röda transparenta bollar uppe till vänster
+    for i in 0..<g.lives {
+        pos := rl.Vector2{LIFE_HUD_X + f32(i) * LIFE_HUD_SPACING, LIFE_HUD_Y}
+        rl.DrawCircleV(pos, LIFE_BALL_RADIUS + 2.0, LIFE_BORDER)
+        rl.DrawCircleV(pos, LIFE_BALL_RADIUS, LIFE_COLOR)
+    }
+
+    score_text := fmt.ctprintf("Score: %d", g.score)
+    score_w := rl.MeasureText(score_text, 24)
+    rl.DrawText(score_text, i32(SCREEN_WIDTH) - score_w - 10, 10, 24, hud_color)
 
     // Starttips: visas en kort stund när spelet börjar
     if g.start_hint_timer > 0 {
@@ -389,7 +398,8 @@ draw_game :: proc(g: ^Game) {
         rl.DrawText(msg, i32(SCREEN_WIDTH)/2 - w/2, 240, 24, rl.DARKGRAY)
     }
 
-    // Menyn ritas sist, ovanpå allt (P pausar)
+    // Startfönster / meny ritas sist, ovanpå allt
+    if g.difficulty_select { draw_difficulty_select(g) }
     if g.menu_open { draw_menu(g) }
     rl.EndDrawing()
 }

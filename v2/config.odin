@@ -225,6 +225,52 @@ ROOM_BORDER_COLOR     :: rl.BLACK
 ROOM_BORDER_THICKNESS :: 6.0
 
 
+// --- Svårighetsgrad / liv ---
+Difficulty :: enum {
+    NORMAL,
+    EASY,
+}
+
+LIVES_NORMAL :: 3
+LIVES_EASY  :: 10
+
+LIFE_BALL_RADIUS :: 9.0
+LIFE_HUD_X       :: 14.0
+LIFE_HUD_Y       :: 18.0
+LIFE_HUD_SPACING :: 24.0
+LIFE_COLOR       := rl.Color{230, 60, 60, 140}
+LIFE_BORDER      := rl.Color{120, 20, 20, 180}
+
+lives_for_difficulty :: proc(d: Difficulty) -> int {
+    switch d {
+    case .EASY:   return LIVES_EASY
+    case .NORMAL: return LIVES_NORMAL
+    }
+    return LIVES_NORMAL
+}
+
+apply_difficulty :: proc(g: ^Game, d: Difficulty) {
+    g.difficulty = d
+    g.max_lives = lives_for_difficulty(d)
+    g.lives = g.max_lives
+}
+
+refill_lives :: proc(g: ^Game) {
+    g.lives = g.max_lives
+}
+
+life_hud_rect :: proc(index: int) -> rl.Rectangle {
+    x := f32(LIFE_HUD_X) + f32(index) * f32(LIFE_HUD_SPACING)
+    y := f32(LIFE_HUD_Y)
+    r := f32(LIFE_BALL_RADIUS)
+    return rl.Rectangle{
+        x      = x - r,
+        y      = y - r,
+        width  = r * 2.0,
+        height = r * 2.0,
+    }
+}
+
 // --- Datatyper ---
 Game_State :: enum {
     PLAY,
@@ -300,6 +346,13 @@ Game :: struct {
     menu_open:        bool,
     menu_index:       int,
     start_hint_timer: f32, // Återstående tid för starttipset
+
+    // Svårighet och liv
+    difficulty:            Difficulty,
+    max_lives:             int,
+    lives:                 int,
+    difficulty_select:     bool, // Visas vid start innan spelet börjar
+    difficulty_menu_index: int,
 
     // Nyckel/kista, svärd/monster och seger
     has_key:             bool, // Nyckeln hämtad i rum 7 (tappas vid bolltapp)

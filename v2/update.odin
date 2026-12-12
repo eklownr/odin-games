@@ -211,15 +211,30 @@ step_ball :: proc(g: ^Game, dt: f32) -> bool {
         g.ball_speed_y = math.abs(g.ball_speed_y) // Behåll farten, vänd bara riktningen
     }
 
-    // -- Reset vid golvet: börja om samma rum --
+    // -- Reset vid golvet: förlora ett liv, eller bygg om banan när liven tar slut --
     if g.ball_pos.y - BALL_RADIUS > f32(SCREEN_HEIGHT) {
         rl.PlaySound(g.blip_high2)
+
+        if g.lives > 0 {
+            lost_index := g.lives - 1
+            spawn_particles_rect(g, life_hud_rect(lost_index), LIFE_COLOR)
+            g.lives -= 1
+        }
+
+        if g.lives > 0 {
+            // Liv kvar: behåll blocken, återställ bara bollen
+            reset_ball(g)
+            return false
+        }
+
+        // Sista livet: börja om rummet och fyll på liv igen
         g.has_key = false    // Nyckeln måste hämtas igen i nyckelrummet
         g.has_sword = false  // Svärdet måste hämtas igen i rum 16
         g.monster_hits = 0   // Monstret börjar om från första träffen
         reset_small_monsters(g) // Även de fyra små monstren börjar om
         reset_room(g, g.current_room) // Bolltapp nollställer blocken som tidigare
         reset_ball(g)
+        refill_lives(g)
         return false
     }
 

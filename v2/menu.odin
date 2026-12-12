@@ -237,6 +237,7 @@ menu_play_again :: proc(g: ^Game) {
     g.tube_flash = 0
     g.camera.target = {f32(SCREEN_WIDTH) / 2.0, f32(SCREEN_HEIGHT) / 2.0}
     g.camera.zoom = 1.0
+    refill_lives(g)
 
     for i in 0..<ROOM_COUNT {
         resize(&g.saved_blocks[i], 0)
@@ -310,4 +311,94 @@ draw_menu :: proc(g: ^Game) {
     if g.won && level_for_room(g.current_room) == LEVEL_COUNT {
         draw_centered_text("All levels cleared", center_x, box.y + MENU_FOOTER_Y, MENU_FOOTER_SIZE, rl.BLACK)
     }
+}
+
+
+// --- Startfönster: välj svårighetsgrad ---
+
+difficulty_item_count :: proc() -> int { return 2 }
+
+difficulty_item_text :: proc(i: int) -> cstring {
+    switch i {
+    case 0: return "Normal (3 liv)"
+    case 1: return "Easy (10 liv)"
+    }
+    return ""
+}
+
+difficulty_item_rect :: proc(i: int) -> rl.Rectangle {
+    box := menu_box()
+    text := difficulty_item_text(i)
+    w := f32(rl.MeasureText(text, MENU_ITEM_SIZE))
+    y := box.y + MENU_ITEM_Y + f32(i) * MENU_SPACING
+    return rl.Rectangle{
+        x      = f32(SCREEN_WIDTH)/2.0 - w/2.0 - 8.0,
+        y      = y - 4.0,
+        width  = w + 16.0,
+        height = f32(MENU_ITEM_SIZE) + 8.0,
+    }
+}
+
+select_difficulty :: proc(g: ^Game, index: int) {
+    if index == 1 {
+        apply_difficulty(g, .EASY)
+    } else {
+        apply_difficulty(g, .NORMAL)
+    }
+    g.difficulty_select = false
+    g.menu_open = false
+}
+
+update_difficulty_select :: proc(g: ^Game) -> bool {
+    count := difficulty_item_count()
+    if g.difficulty_menu_index >= count { g.difficulty_menu_index = count - 1 }
+
+    if rl.IsKeyPressed(.UP) || rl.IsKeyPressed(.W) {
+        g.difficulty_menu_index -= 1
+        if g.difficulty_menu_index < 0 { g.difficulty_menu_index = count - 1 }
+        rl.PlaySound(g.blip_mid)
+    }
+    if rl.IsKeyPressed(.DOWN) || rl.IsKeyPressed(.S) {
+        g.difficulty_menu_index += 1
+        if g.difficulty_menu_index >= count { g.difficulty_menu_index = 0 }
+        rl.PlaySound(g.blip_mid)
+    }
+
+    if rl.IsKeyPressed(.ENTER) || rl.IsKeyPressed(.SPACE) {
+        select_difficulty(g, g.difficulty_menu_index)
+        return true
+    }
+
+    if rl.IsMouseButtonPressed(.LEFT) {
+        mouse := rl.GetMousePosition()
+        for i in 0..<count {
+            if rl.CheckCollisionPointRec(mouse, difficulty_item_rect(i)) {
+                g.difficulty_menu_index = i
+                select_difficulty(g, i)
+                return true
+            }
+        }
+    }
+
+    return false
+}
+
+draw_difficulty_select :: proc(g: ^Game) {
+    box := menu_box()
+    center_x := f32(SCREEN_WIDTH) / 2.0
+
+    rl.DrawRectangleRec(box, rl.SKYBLUE)
+    rl.DrawRectangleLinesEx(box, MENU_BORDER, rl.BLACK)
+
+    draw_centered_text("VÄLJ LÄGE", center_x, box.y + MENU_TITLE_Y, MENU_TITLE_SIZE, rl.BLACK)
+
+    for i in 0..<difficulty_item_count() {
+        y := box.y + MENU_ITEM_Y + f32(i) * MENU_SPACING
+        if i == g.difficulty_menu_index {
+            draw_centered_text(">", center_x - 110.0, y, MENU_ITEM_SIZE, rl.BLACK)
+        }
+        draw_centered_text(difficulty_item_text(i), center_x, y, MENU_ITEM_SIZE, rl.BLACK)
+    }
+
+    draw_centered_text("Enter / Space = välj", center_x, box.y + MENU_FOOTER_Y, 20, rl.BLACK)
 }

@@ -50,6 +50,11 @@ main :: proc() {
         menu_open           = false,
         menu_index          = 0,
         start_hint_timer    = START_HINT_TIME,
+        difficulty          = .NORMAL,
+        max_lives           = LIVES_NORMAL,
+        lives               = LIVES_NORMAL,
+        difficulty_select   = true,
+        difficulty_menu_index = 0,
         has_key             = false,
         box_unlocked        = false,
         has_sword           = false,
@@ -88,6 +93,16 @@ main :: proc() {
         dt := rl.GetFrameTime()
 
         rl.UpdateMusicStream(current_background_music(&game)) // Fyll på musikbufferten varje frame
+
+        // Startfönster: välj svårighetsgrad innan spelet börjar
+        if game.difficulty_select {
+            if update_difficulty_select(&game) {
+                // Valet är gjort, starttipset kan visas
+            }
+            draw_game(&game)
+            if rl.IsKeyDown(.Q) { should_close = true }
+            continue
+        }
 
         if game.start_hint_timer > 0 {
             game.start_hint_timer -= dt
